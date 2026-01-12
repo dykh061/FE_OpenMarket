@@ -1,6 +1,9 @@
 <div class="container py-5">
   <h3 class="mb-4">Shopping Cart</h3>
 
+  {{#if errorMessage}}
+    <div class="alert alert-danger">{{errorMessage}}</div>
+  {{/if}}
   {{#if cartItems.length}}
     <div class="row">
       <div class="col-md-8">
@@ -87,7 +90,19 @@
       </div>
     </div>
   {{else}}
-    <p>Your cart is empty.</p>
+    <div class="card border-0 shadow-sm">
+      <div class="card-body text-center py-5">
+        <div class="mb-3">
+          <span class="display-4 text-muted">🛒</span>
+        </div>
+        <h5 class="fw-semibold mb-2">Giỏ hàng của bạn đang trống.</h5>
+        <p class="text-muted mb-4">Hãy thêm sản phẩm vào giỏ hàng để tiếp tục
+          mua sắm!</p>
+        <a href="/products" class="btn btn-success">
+          Tiếp tục mua sắm
+        </a>
+      </div>
+    </div>
   {{/if}}
 </div>
 

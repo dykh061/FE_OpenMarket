@@ -1,0 +1,149 @@
+{{! filepath: src/views/pages/seller/register.hbs }}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-7 col-lg-6">
+
+      {{! BACK LINK }}
+      <div class="mb-3">
+        <a href="/" class="btn btn-link text-muted p-0">
+          <i class="bi bi-arrow-left me-1"></i>
+          Quay lại trang chủ
+        </a>
+      </div>
+
+      <div class="card border-0 shadow">
+        {{! HEADER }}
+        <div
+          class="card-header text-white text-center py-4 border-0"
+          style="background: linear-gradient(135deg, #A8BC68 0%, #8fa556 100%);"
+        >
+          <div class="mb-2">
+            <div
+              class="rounded-circle d-inline-flex align-items-center justify-content-center bg-white"
+              style="width: 70px; height: 70px;"
+            >
+              <i class="bi bi-shop display-5" style="color: #A8BC68;"></i>
+            </div>
+          </div>
+          <h3 class="fw-bold mb-1">Trở thành Người bán</h3>
+          <p class="mb-0 opacity-75 small">Bắt đầu bán hàng trên OpenMarket ngay
+            hôm nay</p>
+        </div>
+
+        <div class="card-body p-4">
+          {{#if errorMsg}}
+            <div
+              class="alert alert-danger alert-dismissible fade show"
+              role="alert"
+            >
+              <i class="bi bi-exclamation-triangle-fill me-2"></i>{{errorMsg}}
+              <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+              ></button>
+            </div>
+          {{/if}}
+
+          {{#if successMsg}}
+            <div
+              class="alert alert-success alert-dismissible fade show"
+              role="alert"
+            >
+              <i class="bi bi-check-circle-fill me-2"></i>{{successMsg}}
+              <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+              ></button>
+            </div>
+          {{/if}}
+
+          <form method="POST" action="/seller/register">
+            <div class="mb-3">
+              <label class="form-label fw-semibold">
+                <i class="bi bi-shop-window me-1"></i>
+                Tên Shop
+                <span class="text-danger">*</span>
+              </label>
+              <input
+                type="text"
+                class="form-control form-control-lg"
+                name="shop_name"
+                placeholder="Nhập tên shop của bạn"
+                required
+              />
+              <div class="form-text">Tên shop sẽ hiển thị cho khách hàng khi mua
+                sắm</div>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label fw-semibold">
+                <i class="bi bi-card-text me-1"></i>
+                Mô tả shop
+              </label>
+              <textarea
+                class="form-control"
+                name="description"
+                rows="3"
+                placeholder="Mô tả ngắn về shop, sản phẩm chính, ưu đãi..."
+              ></textarea>
+              <div class="form-text">Giúp khách hàng hiểu rõ hơn về shop của bạn</div>
+            </div>
+
+            <button
+              type="submit"
+              class="btn btn-lg w-100 shadow-sm"
+              style="background:#A8BC68; color:#2E2F13"
+            >
+              <i class="bi bi-rocket-takeoff me-1"></i>
+              Đăng ký Seller
+            </button>
+          </form>
+
+          <hr class="my-4" />
+
+          <div class="text-center">
+            <p class="text-muted small mb-2">Đã có shop trên OpenMarket?</p>
+            <a href="/seller/dashboard" class="btn btn-outline-secondary">
+              <i class="bi bi-speedometer2 me-1"></i>
+              Đi tới Dashboard
+            </a>
+          </div>
+        </div>
+      </div>
+
+      {{! BENEFITS }}
+      <div class="row mt-4 g-3">
+        <div class="col-4 text-center">
+          <div
+            class="rounded-circle d-inline-flex align-items-center justify-content-center mb-2"
+            style="width: 50px; height: 50px; background: rgba(168, 188, 104, 0.15);"
+          >
+            <i class="bi bi-graph-up-arrow" style="color: #A8BC68;"></i>
+          </div>
+          <p class="small text-muted mb-0">Tăng doanh thu</p>
+        </div>
+        <div class="col-4 text-center">
+          <div
+            class="rounded-circle d-inline-flex align-items-center justify-content-center mb-2"
+            style="width: 50px; height: 50px; background: rgba(168, 188, 104, 0.15);"
+          >
+            <i class="bi bi-people" style="color: #A8BC68;"></i>
+          </div>
+          <p class="small text-muted mb-0">Tiếp cận KH mới</p>
+        </div>
+        <div class="col-4 text-center">
+          <div
+            class="rounded-circle d-inline-flex align-items-center justify-content-center mb-2"
+            style="width: 50px; height: 50px; background: rgba(168, 188, 104, 0.15);"
+          >
+            <i class="bi bi-shield-check" style="color: #A8BC68;"></i>
+          </div>
+          <p class="small text-muted mb-0">An toàn, tin cậy</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

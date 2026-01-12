@@ -1,0 +1,440 @@
+{{! filepath: src/views/pages/seller/product-form.hbs }}
+<div class="container py-4">
+  {{! BREADCRUMB }}
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item">
+        <a href="/seller/dashboard" class="text-decoration-none">
+          <i class="bi bi-speedometer2 me-1"></i>Dashboard
+        </a>
+      </li>
+      <li class="breadcrumb-item">
+        <a href="/seller/products" class="text-decoration-none">Sản phẩm</a>
+      </li>
+      <li class="breadcrumb-item active" aria-current="page">
+        {{#if isEdit}}Chỉnh sửa{{else}}Thêm mới{{/if}}
+      </li>
+    </ol>
+  </nav>
+
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3 border-bottom">
+          <h4 class="fw-bold mb-0" style="color:#2E2F13">
+            <i class="bi bi-{{#if isEdit}}pencil-square{{else}}plus-circle{{/if}} me-2" style="color:#A8BC68"></i>
+            {{#if isEdit}}Chỉnh sửa sản phẩm{{else}}Thêm sản phẩm mới{{/if}}
+          </h4>
+        </div>
+        <div class="card-body p-4">
+          {{#if errorMsg}}
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+              <i class="bi bi-exclamation-triangle-fill me-2"></i>{{errorMsg}}
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+          {{/if}}
+
+          {{#if successMsg}}
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+              <i class="bi bi-check-circle-fill me-2"></i>{{successMsg}}
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+          {{/if}}
+
+          <form method="POST" action="{{#if isEdit}}/seller/products/{{product.id}}/update{{else}}/seller/products{{/if}}" id="productForm">
+            
+            {{! BASIC INFO SECTION }}
+            <div class="mb-4">
+              <h6 class="fw-semibold text-muted border-bottom pb-2 mb-3">
+                <i class="bi bi-info-circle me-1"></i> Thông tin cơ bản
+              </h6>
+
+              <div class="mb-3">
+                <label class="form-label fw-semibold">
+                  Tên sản phẩm <span class="text-danger">*</span>
+                </label>
+                <input
+                  type="text"
+                  class="form-control form-control-lg"
+                  name="name"
+                  value="{{#if product}}{{product.name}}{{/if}}"
+                  placeholder="Nhập tên sản phẩm"
+                  required
+                />
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Mô tả sản phẩm</label>
+                <textarea
+                  class="form-control"
+                  name="description"
+                  rows="4"
+                  placeholder="Mô tả chi tiết sản phẩm, tính năng, chất liệu..."
+                >{{#if product}}{{product.description}}{{/if}}</textarea>
+                <div class="form-text">Mô tả chi tiết giúp khách hàng hiểu rõ hơn về sản phẩm</div>
+              </div>
+
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label fw-semibold">
+                    <i class="bi bi-currency-dollar me-1"></i> Giá cơ bản (VNĐ)
+                  </label>
+                  <div class="input-group">
+                    <input
+                      type="number"
+                      class="form-control form-control-lg"
+                      name="base_price"
+                      value="{{#if product}}{{product.base_price}}{{else}}0{{/if}}"
+                      min="0"
+                      step="1000"
+                    />
+                    <span class="input-group-text">₫</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {{! ========================================== }}
+            {{! CATEGORY CASCADING SELECT - SHOPEE STYLE }}
+            {{! ========================================== }}
+            <div class="mb-4">
+              <h6 class="fw-semibold text-muted border-bottom pb-2 mb-3">
+                <i class="bi bi-folder me-1"></i> Danh mục sản phẩm
+              </h6>
+              
+              {{! Category Path Display }}
+              <div id="categoryPathDisplay" class="mb-3 p-3 bg-success bg-opacity-10 rounded border border-success border-opacity-25" style="display:none;">
+                <div class="d-flex align-items-center">
+                  <i class="bi bi-check-circle text-success me-2"></i>
+                  <span class="text-muted me-1">Đã chọn:</span>
+                  <span id="categoryPathText" class="fw-semibold text-success"></span>
+                </div>
+              </div>
+
+              <div class="row g-3">
+                {{! Level 1 - Root Categories }}
+                <div class="col-md-4">
+                  <label class="form-label small fw-semibold text-muted">
+                    <i class="bi bi-1-circle me-1"></i>Cấp 1
+                  </label>
+                  <select class="form-select" id="categoryLevel1" data-level="1">
+                    <option value="">-- Chọn danh mục --</option>
+                    {{#each categoryLevels.level1}}
+                      <option 
+                        value="{{id}}" 
+                        {{#if (includes @root.selectedCategoryPath id)}}selected{{/if}}
+                      >
+                        {{name}}
+                      </option>
+                    {{/each}}
+                  </select>
+                </div>
+
+                {{! Level 2 - Sub Categories }}
+                <div class="col-md-4">
+                  <label class="form-label small fw-semibold text-muted">
+                    <i class="bi bi-2-circle me-1"></i>Cấp 2
+                  </label>
+                  <select class="form-select" id="categoryLevel2" data-level="2" {{#unless categoryLevels.level2.length}}disabled{{/unless}}>
+                    <option value="">-- Chọn danh mục --</option>
+                    {{#each categoryLevels.level2}}
+                      <option 
+                        value="{{id}}" 
+                        {{#if (includes @root.selectedCategoryPath id)}}selected{{/if}}
+                      >
+                        {{name}}
+                      </option>
+                    {{/each}}
+                  </select>
+                </div>
+
+                {{! Level 3 - Leaf Categories }}
+                <div class="col-md-4">
+                  <label class="form-label small fw-semibold text-muted">
+                    <i class="bi bi-3-circle me-1"></i>Cấp 3
+                  </label>
+                  <select class="form-select" id="categoryLevel3" data-level="3" {{#unless categoryLevels.level3.length}}disabled{{/unless}}>
+                    <option value="">-- Chọn danh mục --</option>
+                    {{#each categoryLevels.level3}}
+                      <option 
+                        value="{{id}}" 
+                        {{#if (includes @root.selectedCategoryPath id)}}selected{{/if}}
+                      >
+                        {{name}}
+                      </option>
+                    {{/each}}
+                  </select>
+                </div>
+              </div>
+
+              {{! Hidden input để submit - giá trị là category sâu nhất được chọn }}
+              <input type="hidden" name="category_id" id="selectedCategoryId" value="{{product.category_id}}"/>
+              
+              <div class="form-text mt-2">
+                <i class="bi bi-lightbulb text-warning me-1"></i>
+                Hãy chọn danh mục cụ thể nhất có thể để sản phẩm được hiển thị đúng nơi.
+              </div>
+            </div>
+          </div>
+
+          {{! FORM ACTIONS }}
+          <div class="card-footer bg-light py-3 d-flex justify-content-between align-items-center">
+            <a href="/seller/products" class="btn btn-link text-muted p-0">
+              <i class="bi bi-arrow-left me-1"></i> Quay lại
+            </a>
+            <div class="d-flex gap-2">
+              <a href="/seller/products" class="btn btn-outline-secondary">Hủy</a>
+              <button type="submit" class="btn shadow-sm" style="background:#A8BC68; color:#2E2F13">
+                <i class="bi bi-{{#if isEdit}}check-lg{{else}}plus-lg{{/if}} me-1"></i>
+                {{#if isEdit}}Cập nhật sản phẩm{{else}}Tạo sản phẩm{{/if}}
+              </button>
+            </div>
+          </div>
+          </form>
+        </div>
+      </div>
+
+      {{! GALLERY SECTION - Only show in edit mode }}
+      {{#if isEdit}}
+        <div class="card border-0 shadow-sm mt-4">
+          <div class="card-header bg-white py-3 border-bottom">
+            <h5 class="fw-bold mb-0" style="color:#2E2F13">
+              <i class="bi bi-images me-2" style="color:#A8BC68"></i>Hình ảnh sản phẩm
+            </h5>
+          </div>
+          <div class="card-body p-4">
+            {{! EXISTING GALLERIES }}
+            {{#if galleries.length}}
+              <div class="row g-3 mb-4">
+                {{#each galleries}}
+                  <div class="col-6 col-md-3">
+                    <div class="card h-100 position-relative {{#if is_main}}border-success border-2{{else}}border{{/if}}">
+                      {{#if is_main}}
+                        <span class="position-absolute top-0 start-0 badge bg-success m-2">
+                          <i class="bi bi-star-fill me-1"></i>Ảnh chính
+                        </span>
+                      {{/if}}
+                      <img
+                        src="{{url}}"
+                        alt="Gallery image"
+                        class="card-img-top"
+                        style="height:150px; object-fit:cover"
+                        onerror="this.src='https://via.placeholder.com/150?text=No+Image'"
+                      />
+                      <div class="card-body p-2 text-center">
+                        <div class="btn-group btn-group-sm" role="group">
+                          {{#unless is_main}}
+                            <form
+                              method="POST"
+                              action="/seller/products/{{../product.id}}/galleries/{{id}}/set-main"
+                              class="d-inline"
+                            >
+                              <button type="submit" class="btn btn-outline-primary" title="Đặt làm ảnh chính">
+                                <i class="bi bi-star"></i>
+                              </button>
+                            </form>
+                          {{/unless}}
+                          <form
+                            method="POST"
+                            action="/seller/products/{{../product.id}}/galleries/{{id}}/delete"
+                            class="d-inline"
+                            onsubmit="return confirm('Xác nhận xóa ảnh này?')"
+                          >
+                            <button type="submit" class="btn btn-outline-danger" title="Xóa ảnh">
+                              <i class="bi bi-trash"></i>
+                            </button>
+                          </form>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                {{/each}}
+              </div>
+            {{else}}
+              <div class="text-center py-5 mb-4 bg-light rounded">
+                <div class="mb-3">
+                  <div class="rounded-circle d-inline-flex align-items-center justify-content-center" 
+                       style="width: 70px; height: 70px; background: rgba(168, 188, 104, 0.15);">
+                    <i class="bi bi-image display-6" style="color: #A8BC68;"></i>
+                  </div>
+                </div>
+                <p class="text-muted mb-0">Chưa có hình ảnh nào. Thêm hình ảnh để sản phẩm hấp dẫn hơn!</p>
+              </div>
+            {{/if}}
+
+            {{! ADD NEW IMAGE FORM }}
+            <div class="border-top pt-4">
+              <h6 class="fw-semibold mb-3">
+                <i class="bi bi-upload me-1"></i> Thêm hình ảnh mới
+              </h6>
+              <form method="POST" action="/seller/products/{{product.id}}/galleries" enctype="multipart/form-data">
+                <div class="row g-3 align-items-end">
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Chọn file ảnh</label>
+                    <input
+                      type="file"
+                      class="form-control"
+                      name="file"
+                      accept="image/*"
+                      required
+                    />
+                  </div>
+                  <div class="col-md-3">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" name="is_main" value="1" id="isMainCheck">
+                      <label class="form-check-label" for="isMainCheck">
+                        <i class="bi bi-star me-1"></i>Đặt làm ảnh chính
+                      </label>
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <button type="submit" class="btn w-100 shadow-sm" style="background:#A8BC68; color:#2E2F13">
+                      <i class="bi bi-upload me-1"></i> Tải lên
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        {{! QUICK LINKS }}
+        <div class="card border-0 shadow-sm mt-4">
+          <div class="card-body p-3">
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="text-muted">
+                <i class="bi bi-gear me-1"></i> Quản lý nâng cao
+              </span>
+              <a href="/seller/products/{{product.id}}/variants" class="btn btn-outline-primary">
+                <i class="bi bi-tags me-1"></i> Quản lý biến thể
+              </a>
+            </div>
+          </div>
+        </div>
+      {{/if}}
+
+    </div>
+  </div>
+</div>
+
+{{! ========================================== }}
+{{! CATEGORY CASCADING SELECT JAVASCRIPT }}
+{{! ========================================== }}
+<script>
+(function() {
+  // Category data from server (flat list)
+  const categories = {{{json categories}}};
+  
+  // DOM elements
+  const level1Select = document.getElementById('categoryLevel1');
+  const level2Select = document.getElementById('categoryLevel2');
+  const level3Select = document.getElementById('categoryLevel3');
+  const hiddenInput = document.getElementById('selectedCategoryId');
+  const pathDisplay = document.getElementById('categoryPathDisplay');
+  const pathText = document.getElementById('categoryPathText');
+
+  // Guard: if elements don't exist, exit
+  if (!level1Select || !level2Select || !level3Select || !hiddenInput) {
+    console.warn('Category selects not found');
+    return;
+  }
+
+  // Helper: Get children of a category
+  function getChildren(parentId) {
+    return categories.filter(c => c.parent_id === parentId);
+  }
+
+  // Helper: Check if category has children
+  function hasChildren(categoryId) {
+    return categories.some(c => c.parent_id === categoryId);
+  }
+
+  // Helper: Get category by ID
+  function getCategoryById(id) {
+    return categories.find(c => c.id === parseInt(id, 10));
+  }
+
+  // Helper: Build path from leaf to root
+  function buildPath(categoryId) {
+    const path = [];
+    let current = getCategoryById(categoryId);
+    while (current) {
+      path.unshift(current);
+      current = current.parent_id ? getCategoryById(current.parent_id) : null;
+    }
+    return path;
+  }
+
+  // Update select options
+  function updateSelectOptions(selectEl, options, selectedId) {
+    selectEl.innerHTML = '<option value="">-- Chọn danh mục --</option>';
+    options.forEach(opt => {
+      const option = document.createElement('option');
+      option.value = opt.id;
+      option.textContent = opt.name;
+      if (opt.id === parseInt(selectedId, 10)) {
+        option.selected = true;
+      }
+      selectEl.appendChild(option);
+    });
+    selectEl.disabled = options.length === 0;
+  }
+
+  // Update hidden input with deepest selected category
+  function updateSelectedCategory() {
+    // Find deepest selected value
+    let selectedId = '';
+    if (level3Select.value) {
+      selectedId = level3Select.value;
+    } else if (level2Select.value) {
+      selectedId = level2Select.value;
+    } else if (level1Select.value) {
+      selectedId = level1Select.value;
+    }
+    
+    hiddenInput.value = selectedId;
+
+    // Update path display
+    if (selectedId && pathDisplay && pathText) {
+      const path = buildPath(parseInt(selectedId, 10));
+      pathText.textContent = path.map(c => c.name).join(' > ');
+      pathDisplay.style.display = 'block';
+    } else if (pathDisplay) {
+      pathDisplay.style.display = 'none';
+    }
+  }
+
+  // Event: Level 1 changed
+  level1Select.addEventListener('change', function() {
+    const selectedId = parseInt(this.value, 10);
+    
+    // Clear and update level 2
+    const level2Options = selectedId ? getChildren(selectedId) : [];
+    updateSelectOptions(level2Select, level2Options, '');
+    
+    // Clear level 3
+    updateSelectOptions(level3Select, [], '');
+    
+    updateSelectedCategory();
+  });
+
+  // Event: Level 2 changed
+  level2Select.addEventListener('change', function() {
+    const selectedId = parseInt(this.value, 10);
+    
+    // Clear and update level 3
+    const level3Options = selectedId ? getChildren(selectedId) : [];
+    updateSelectOptions(level3Select, level3Options, '');
+    
+    updateSelectedCategory();
+  });
+
+  // Event: Level 3 changed
+  level3Select.addEventListener('change', function() {
+    updateSelectedCategory();
+  });
+
+  // Initialize path display on page load
+  updateSelectedCategory();
+})();
+</script>

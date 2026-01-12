@@ -34,8 +34,8 @@
                 </svg>
               </div>
               <div class="flex-grow-1">
-                <div class="fw-semibold" style="color:#2E2F13">Nguyễn Văn A</div>
-                <div class="small text-muted">nguyenvana@email.com</div>
+                <div class="fw-semibold" style="color:#2E2F13">{{#if user.name}}{{user.name}}{{else}}Người dùng{{/if}}</div>
+                <div class="small text-muted">{{user.email}}</div>
               </div>
             </div>
           </div>

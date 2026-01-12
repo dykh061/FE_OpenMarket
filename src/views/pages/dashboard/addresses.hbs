@@ -1,28 +1,167 @@
 {{! filepath: src/views/pages/dashboard/addresses.hbs }}
 <div class="d-flex justify-content-between align-items-center mb-4">
   <h3 class="fw-bold" style="color:#2E2F13">Địa chỉ đã lưu</h3>
-  <button class="btn" style="background:#A8BC68; color:#2E2F13">Thêm địa chỉ mới</button>
+  <a
+    href="#create-address"
+    class="btn"
+    style="background:#A8BC68; color:#2E2F13"
+  >Thêm địa chỉ mới</a>
 </div>
 
-<div class="row g-4">
+{{#if errorMsg}}
+  <div class="alert alert-danger">{{errorMsg}}</div>
+{{/if}}
 
-  <div class="col-md-6">
+<div class="row g-4">
+  <div class="col-12" id="create-address">
     <div class="card border-0 shadow-sm">
       <div class="card-body p-4">
-        <div class="d-flex justify-content-between align-items-start mb-3">
-          <span class="badge" style="background:#A8BC68; color:#2E2F13">Mặc định</span>
-          <a
-            href="#"
-            class="text-decoration-none small"
-            style="color:#4A4F25"
-          >Sửa</a>
-        </div>
-        <h6 class="fw-bold mb-2">Nhà riêng</h6>
-        <p class="small text-muted mb-1">123 Đường Lê Lợi, Cầu Kỳ 4B</p>
-        <p class="small text-muted mb-1">Hà Nội, HN 10001</p>
-        <p class="small text-muted mb-0">Việt Nam</p>
+        <h6 class="fw-bold mb-3" style="color:#2E2F13">Tạo địa chỉ mới</h6>
+
+        <form
+          method="POST"
+          action="/dashboard/addresses/create"
+          class="row g-3"
+        >
+          <input type="hidden" name="return_to" value="/dashboard/addresses" />
+
+          <div class="col-md-8">
+            <label class="form-label small text-muted">Địa chỉ</label>
+            <input
+              type="text"
+              name="address"
+              class="form-control"
+              placeholder="12 Nguyễn Trãi, Phường..."
+              required
+            />
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label small text-muted">Thành phố</label>
+            <input
+              type="text"
+              name="city"
+              class="form-control"
+              placeholder="HCM / Hà Nội..."
+              required
+            />
+          </div>
+
+          <div class="col-12">
+            <button
+              type="submit"
+              class="btn"
+              style="background:#A8BC68; color:#2E2F13"
+            >Lưu địa chỉ</button>
+          </div>
+        </form>
       </div>
     </div>
   </div>
 
+  {{#if addresses.length}}
+    {{#each addresses}}
+      <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div>
+                <div class="small text-muted">ID: {{id}}</div>
+              </div>
+              <form method="POST" action="/dashboard/addresses/{{id}}/delete">
+                <input
+                  type="hidden"
+                  name="return_to"
+                  value="/dashboard/addresses"
+                />
+                <button type="submit" class="btn btn-sm btn-outline-danger">
+                  Xóa
+                </button>
+              </form>
+            </div>
+
+            <div class="mb-3">
+              <div class="fw-bold mb-1" style="color:#2E2F13">
+                {{address}}
+              </div>
+              <div class="small text-muted">{{city}}</div>
+            </div>
+
+            <form
+              method="POST"
+              action="/dashboard/addresses/{{id}}/update"
+              class="row g-2"
+            >
+              <input
+                type="hidden"
+                name="return_to"
+                value="/dashboard/addresses"
+              />
+
+              <div class="col-12">
+                <label class="form-label small text-muted mb-1">Cập nhật địa chỉ</label>
+                <input
+                  type="text"
+                  name="address"
+                  class="form-control form-control-sm"
+                  value="{{address}}"
+                  required
+                />
+              </div>
+
+              <div class="col-8">
+                <label class="form-label small text-muted mb-1">Thành phố</label>
+                <input
+                  type="text"
+                  name="city"
+                  class="form-control form-control-sm"
+                  value="{{city}}"
+                  required
+                />
+              </div>
+
+              <div class="col-4">
+                <label class="form-label small text-muted mb-1">Trạng thái</label>
+                <select name="status" class="form-select form-select-sm">
+                  <option value="">(giữ nguyên)</option>
+                  <option value="1">Active</option>
+                  <option value="0">Inactive</option>
+                </select>
+              </div>
+
+              <div class="col-12">
+                <button
+                  type="submit"
+                  class="btn btn-sm"
+                  style="background:#A8BC68; color:#2E2F13"
+                >
+                  Cập nhật
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    {{/each}}
+  {{else}}
+    <div class="col-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body text-center py-5">
+          <div class="mb-3">
+            <span class="display-4 text-muted">📍</span>
+          </div>
+          <h5 class="fw-semibold mb-2" style="color:#2E2F13">Bạn chưa có địa chỉ
+            giao hàng nào.</h5>
+          <p class="text-muted mb-4">Thêm địa chỉ giao hàng để dễ dàng đặt hàng!</p>
+          <a
+            href="#create-address"
+            class="btn"
+            style="background:#A8BC68; color:#2E2F13"
+          >
+            Thêm địa chỉ mới
+          </a>
+        </div>
+      </div>
+    </div>
+  {{/if}}
 </div>

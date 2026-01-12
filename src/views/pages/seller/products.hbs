@@ -1,0 +1,184 @@
+{{! filepath: src/views/pages/seller/products.hbs }}
+<div class="container py-4">
+
+  {{! BREADCRUMB }}
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item">
+        <a href="/seller/dashboard" class="text-decoration-none">
+          <i class="bi bi-speedometer2 me-1"></i>Dashboard
+        </a>
+      </li>
+      <li class="breadcrumb-item active" aria-current="page">Sản phẩm</li>
+    </ol>
+  </nav>
+
+  {{! PAGE HEADER }}
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h3 class="fw-bold mb-1" style="color:#2E2F13">
+        <i class="bi bi-box-seam me-2"></i>Sản phẩm của Shop
+      </h3>
+      <p class="text-muted mb-0 small">Quản lý danh sách sản phẩm và biến thể</p>
+    </div>
+    <a
+      href="/seller/products/new"
+      class="btn shadow-sm"
+      style="background:#A8BC68; color:#2E2F13"
+    >
+      <i class="bi bi-plus-lg me-1"></i>
+      Thêm sản phẩm
+    </a>
+  </div>
+
+  {{#if errorMsg}}
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>{{errorMsg}}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  {{/if}}
+
+  {{#if successMsg}}
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+      <i class="bi bi-check-circle-fill me-2"></i>{{successMsg}}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  {{/if}}
+
+  {{#if products.length}}
+    <div class="card border-0 shadow-sm">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th class="ps-4" style="width: 80px;">Ảnh</th>
+              <th>Sản phẩm</th>
+              <th style="width: 130px;">Giá</th>
+              <th style="width: 100px;">Trạng thái</th>
+              <th style="width: 200px;">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{#each products}}
+              <tr>
+                <td class="ps-4">
+                  {{#if image_url}}
+                    <img
+                      src="{{image_url}}"
+                      alt="{{name}}"
+                      class="rounded border"
+                      style="width: 60px; height: 60px; object-fit: cover;"
+                    />
+                  {{else}}
+                    <div
+                      class="rounded border d-flex align-items-center justify-content-center bg-light"
+                      style="width: 60px; height: 60px;"
+                    >
+                      <i class="bi bi-image text-muted fs-4"></i>
+                    </div>
+                  {{/if}}
+                </td>
+                <td>
+                  <div class="fw-semibold" style="color:#2E2F13">{{name}}</div>
+                  {{#if description}}
+                    <div
+                      class="small text-muted text-truncate"
+                      style="max-width:280px"
+                    >
+                      {{description}}
+                    </div>
+                  {{/if}}
+                  <div class="mt-1">
+                    <code class="small text-muted">ID: {{id}}</code>
+                  </div>
+                </td>
+                <td>
+                  <span class="fw-semibold" style="color:#A8BC68">{{formatVND
+                      base_price
+                    }}</span>
+                </td>
+                <td>
+                  {{#ifEquals status "active"}}
+                    <span class="badge bg-success-subtle text-success">
+                      <i class="bi bi-check-circle me-1"></i>Active
+                    </span>
+                  {{else}}
+                    <span class="badge bg-secondary-subtle text-secondary">
+                      <i class="bi bi-pause-circle me-1"></i>Inactive
+                    </span>
+                  {{/ifEquals}}
+                </td>
+                <td>
+                  <div class="btn-group btn-group-sm" role="group">
+                    <a
+                      href="/seller/products/{{id}}/edit"
+                      class="btn btn-outline-primary"
+                      title="Chỉnh sửa"
+                    >
+                      <i class="bi bi-pencil"></i>
+                      Sửa
+                    </a>
+                    <a
+                      href="/seller/products/{{id}}/variants"
+                      class="btn btn-outline-secondary"
+                      title="Quản lý biến thể"
+                    >
+                      <i class="bi bi-tags"></i>
+                      Variants
+                    </a>
+                    <form
+                      method="POST"
+                      action="/seller/products/{{id}}/delete"
+                      class="d-inline"
+                      onsubmit="return confirm('Bạn có chắc muốn xóa sản phẩm này? Tất cả biến thể cũng sẽ bị xóa.');"
+                    >
+                      <button
+                        type="submit"
+                        class="btn btn-outline-danger"
+                        title="Xóa sản phẩm"
+                      >
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {{/each}}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {{else}}
+    <div class="card border-0 shadow-sm">
+      <div class="card-body text-center py-5">
+        <div class="mb-4">
+          <div
+            class="rounded-circle d-inline-flex align-items-center justify-content-center"
+            style="width: 80px; height: 80px; background: rgba(168, 188, 104, 0.15);"
+          >
+            <i class="bi bi-box-seam display-5" style="color: #A8BC68;"></i>
+          </div>
+        </div>
+        <h5 class="fw-semibold mb-2" style="color:#2E2F13">Chưa có sản phẩm nào</h5>
+        <p class="text-muted mb-4">Bắt đầu thêm sản phẩm để bán hàng!</p>
+        <a
+          href="/seller/products/new"
+          class="btn px-4"
+          style="background:#A8BC68; color:#2E2F13"
+        >
+          <i class="bi bi-plus-lg me-1"></i>
+          Thêm sản phẩm đầu tiên
+        </a>
+      </div>
+    </div>
+  {{/if}}
+
+  {{! BACK LINK }}
+  <div class="mt-4">
+    <a href="/seller/dashboard" class="btn btn-link text-muted p-0">
+      <i class="bi bi-arrow-left me-1"></i>
+      Quay lại Dashboard
+    </a>
+  </div>
+
+</div>

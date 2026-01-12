@@ -40,10 +40,22 @@ app.engine(
     layoutsDir: path.join(__dirname, "views/layouts"),
     partialsDir: path.join(__dirname, "views/partials"),
     helpers: {
-      includes: (array, value) => Array.isArray(array) && array.includes(value),
+      // Check if array includes a value (for attribute checkbox prefilling)
+      includes: (array, value) => {
+        if (!Array.isArray(array)) return false;
+        // Handle both string and number comparison
+        return array.some((item) => String(item) === String(value));
+      },
 
-      ifEquals: (a, b, options) =>
-        a === b ? options.fn(this) : options.inverse(this),
+      ifEquals: function (a, b, options) {
+        // Support both block helper and subexpression modes
+        if (options && typeof options.fn === "function") {
+          return String(a) === String(b)
+            ? options.fn(this)
+            : options.inverse(this);
+        }
+        return String(a) === String(b);
+      },
 
       multiply: (a, b) => a * b,
 
@@ -60,6 +72,15 @@ app.engine(
       },
 
       json: (context) => JSON.stringify(context),
+
+      // Greater than helper for pagination
+      gt: (a, b) => a > b,
+
+      // Substring helper for getting first character, etc.
+      substring: (str, start, end) => {
+        if (!str || typeof str !== "string") return "";
+        return str.substring(start, end);
+      },
     },
   })
 );
@@ -75,6 +96,7 @@ const BE_BASE_URL = "http://localhost:8080/v1";
 app.use(async (req, res, next) => {
   const token = req.cookies?.access_token;
   res.locals.currentUser = null;
+  res.locals.isSeller = false;
 
   if (!token) return next();
 
@@ -88,6 +110,25 @@ app.use(async (req, res, next) => {
     if (response.ok) {
       const result = await response.json();
       res.locals.currentUser = result.data;
+
+      // Check if user is a seller
+      try {
+        const sellerRes = await fetch(`${BE_BASE_URL}/sellers/me`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (sellerRes.ok) {
+          const sellerData = await sellerRes.json();
+          if (sellerData?.data) {
+            res.locals.isSeller = true;
+            res.locals.sellerShop = sellerData.data;
+          }
+        }
+      } catch (sellerErr) {
+        // User is not a seller - ignore
+      }
     }
   } catch (err) {
     // ignore

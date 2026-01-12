@@ -1,0 +1,236 @@
+{{! Admin Seller Detail }}
+
+{{! Alerts }}
+{{#if successMsg}}
+  <div class="alert alert-success alert-dismissible fade show" role="alert">
+    <i class="bi bi-check-circle me-2"></i>
+    {{successMsg}}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+{{/if}}
+
+{{#if errorMsg}}
+  <div class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="bi bi-exclamation-circle me-2"></i>
+    {{errorMsg}}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+{{/if}}
+
+{{! Back Button }}
+<div class="mb-4">
+  <a href="/admin/sellers" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i>
+    Quay lại danh sách
+  </a>
+</div>
+
+<div class="row g-4">
+  {{! Shop Info Card }}
+  <div class="col-lg-8">
+    <div class="card">
+      <div
+        class="card-header bg-white d-flex justify-content-between align-items-center"
+      >
+        <h5 class="mb-0">
+          <i class="bi bi-shop me-2"></i>
+          Thông tin Shop
+        </h5>
+        {{#ifEquals seller.status 1}}
+          <span class="status-badge active">Active</span>
+        {{else}}
+          <span class="status-badge locked">Locked</span>
+        {{/ifEquals}}
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label small text-muted">Tên Shop</label>
+            <div class="fw-semibold">{{seller.shop_name}}</div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label small text-muted">Số điện thoại</label>
+            <div class="fw-semibold">{{seller.shop_phone}}</div>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label small text-muted">Mô tả</label>
+            <div>{{#if
+                seller.shop_description
+              }}{{seller.shop_description}}{{else}}<span class="text-muted">Chưa
+                  có mô tả</span>{{/if}}</div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label small text-muted">Seller ID</label>
+            <div class="font-monospace small">{{seller.id}}</div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label small text-muted">Ngày tạo</label>
+            <div>{{seller.created_at}}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {{! Owner Info Card }}
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header bg-white">
+        <h5 class="mb-0">
+          <i class="bi bi-person me-2"></i>
+          Chủ Shop
+        </h5>
+      </div>
+      <div class="card-body">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <div
+            class="rounded-circle d-flex align-items-center justify-content-center"
+            style="width: 48px; height: 48px; background: #dbeafe;"
+          >
+            <i class="bi bi-person-fill" style="color: #3b82f6;"></i>
+          </div>
+          <div>
+            <div class="fw-semibold">{{seller.user_name}}</div>
+            <div class="text-muted small">{{seller.user_email}}</div>
+          </div>
+        </div>
+
+        {{#if seller.user_phone}}
+          <div class="small">
+            <i class="bi bi-telephone me-2 text-muted"></i>
+            {{seller.user_phone}}
+          </div>
+        {{/if}}
+      </div>
+    </div>
+
+    {{! Actions Card }}
+    <div class="card mt-4">
+      <div class="card-header bg-white">
+        <h5 class="mb-0">
+          <i class="bi bi-gear me-2"></i>
+          Thao tác
+        </h5>
+      </div>
+      <div class="card-body">
+        {{#ifEquals seller.status 1}}
+          {{! Active → Show Lock Button }}
+          <button
+            type="button"
+            class="btn btn-danger w-100"
+            data-bs-toggle="modal"
+            data-bs-target="#lockModal"
+          >
+            <i class="bi bi-lock me-1"></i>
+            Khóa Shop
+          </button>
+        {{else}}
+          {{! Locked → Show Unlock Button }}
+          <button
+            type="button"
+            class="btn btn-success w-100"
+            data-bs-toggle="modal"
+            data-bs-target="#unlockModal"
+          >
+            <i class="bi bi-unlock me-1"></i>
+            Mở khóa Shop
+          </button>
+        {{/ifEquals}}
+      </div>
+    </div>
+  </div>
+</div>
+
+{{! Lock Modal }}
+<div class="modal fade" id="lockModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="bi bi-lock text-danger me-2"></i>
+          Xác nhận khóa shop
+        </h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <form method="POST" action="/admin/sellers/{{seller.id}}/lock">
+        <div class="modal-body">
+          <p>Bạn có chắc muốn
+            <strong class="text-danger">khóa</strong>
+            shop
+            <strong>{{seller.shop_name}}</strong>?</p>
+          <p class="text-muted small mb-3">Shop bị khóa sẽ không thể bán hàng
+            trên OpenMarket.</p>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Lý do (tùy chọn)</label>
+            <textarea
+              name="reason"
+              class="form-control"
+              rows="3"
+              placeholder="Nhập lý do khóa shop..."
+            ></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-bs-dismiss="modal"
+          >Hủy</button>
+          <button type="submit" class="btn btn-danger">
+            <i class="bi bi-lock me-1"></i>
+            Xác nhận khóa
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{{! Unlock Modal }}
+<div class="modal fade" id="unlockModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="bi bi-unlock text-success me-2"></i>
+          Xác nhận mở khóa shop
+        </h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <form method="POST" action="/admin/sellers/{{seller.id}}/unlock">
+        <div class="modal-body">
+          <p>Bạn có chắc muốn
+            <strong class="text-success">mở khóa</strong>
+            shop
+            <strong>{{seller.shop_name}}</strong>?</p>
+          <p class="text-muted small">Shop sẽ có thể tiếp tục bán hàng trên
+            OpenMarket.</p>
+        </div>
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-bs-dismiss="modal"
+          >Hủy</button>
+          <button type="submit" class="btn btn-success">
+            <i class="bi bi-unlock me-1"></i>
+            Xác nhận mở khóa
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,242 @@
+{{! filepath: src/views/pages/seller/dashboard.hbs }}
+<div class="container py-4">
+
+  {{! BACK NAVIGATION }}
+  <div class="mb-3">
+    <a href="/" class="text-decoration-none text-muted">
+      <i class="bi bi-arrow-left me-1"></i>
+      Quay lại trang chủ
+    </a>
+  </div>
+
+  {{#if errorMsg}}
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>{{errorMsg}}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  {{/if}}
+
+  {{#if seller}}
+    {{! ========== SELLER HEADER ========== }}
+    <div
+      class="card border-0 shadow-sm mb-4"
+      style="background: linear-gradient(135deg, #2E2F13 0%, #4A4F25 100%);"
+    >
+      <div class="card-body p-4">
+        <div class="row align-items-center">
+          <div class="col-auto">
+            <div
+              class="rounded-circle d-flex align-items-center justify-content-center"
+              style="width: 80px; height: 80px; background: #A8BC68; color: #2E2F13; font-size: 2rem; font-weight: bold;"
+            >
+              {{#if seller.shop_name}}
+                {{substring seller.shop_name 0 1}}
+              {{else}}
+                S
+              {{/if}}
+            </div>
+          </div>
+          <div class="col">
+            <h2 class="text-white fw-bold mb-1">{{seller.shop_name}}</h2>
+            {{#if seller.description}}
+              <p class="text-white-50 mb-2">{{seller.description}}</p>
+            {{/if}}
+            <div class="d-flex align-items-center gap-3">
+              {{#ifEquals seller.status "active"}}
+                <span class="badge bg-success fs-6">
+                  <i class="bi bi-check-circle me-1"></i>
+                  Đang hoạt động
+                </span>
+              {{else}}
+                {{#ifEquals seller.status "pending"}}
+                  <span class="badge bg-warning text-dark fs-6">
+                    <i class="bi bi-clock me-1"></i>
+                    Chờ duyệt
+                  </span>
+                {{else}}
+                  {{#ifEquals seller.status "blocked"}}
+                    <span class="badge bg-danger fs-6">
+                      <i class="bi bi-x-circle me-1"></i>
+                      Bị khóa
+                    </span>
+                  {{else}}
+                    <span
+                      class="badge bg-secondary fs-6"
+                    >{{seller.status}}</span>
+                  {{/ifEquals}}
+                {{/ifEquals}}
+              {{/ifEquals}}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {{! ========== QUICK STATS (PLACEHOLDER) ========== }}
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body text-center py-4">
+            <div class="display-6 fw-bold" style="color: #A8BC68;">--</div>
+            <div class="text-muted small">Sản phẩm</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body text-center py-4">
+            <div class="display-6 fw-bold" style="color: #A8BC68;">--</div>
+            <div class="text-muted small">Đơn hàng</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body text-center py-4">
+            <div class="display-6 fw-bold" style="color: #A8BC68;">--</div>
+            <div class="text-muted small">Doanh thu</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body text-center py-4">
+            <div class="display-6 fw-bold" style="color: #A8BC68;">--</div>
+            <div class="text-muted small">Đánh giá</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {{! ========== MANAGEMENT CARDS ========== }}
+    <h5 class="fw-bold mb-3" style="color:#2E2F13">
+      <i class="bi bi-grid-3x3-gap me-2"></i>Quản lý Shop
+    </h5>
+    <div class="row g-3">
+      {{! Quản lý sản phẩm }}
+      <div class="col-md-4">
+        <a href="/seller/products" class="text-decoration-none">
+          <div class="card border-0 shadow-sm h-100 hover-lift">
+            <div class="card-body p-4">
+              <div class="d-flex align-items-center mb-3">
+                <div
+                  class="rounded-3 p-3 me-3"
+                  style="background: rgba(168, 188, 104, 0.15);"
+                >
+                  <i class="bi bi-box-seam fs-3" style="color: #A8BC68;"></i>
+                </div>
+                <div>
+                  <h6 class="fw-bold mb-0" style="color:#2E2F13;">Sản phẩm</h6>
+                  <small class="text-muted">Quản lý kho hàng</small>
+                </div>
+              </div>
+              <p class="text-muted small mb-0">
+                Thêm, sửa, xóa sản phẩm và quản lý biến thể.
+              </p>
+            </div>
+            <div class="card-footer bg-transparent border-0 py-3">
+              <span class="text-primary small fw-semibold">
+                Xem sản phẩm
+                <i class="bi bi-arrow-right ms-1"></i>
+              </span>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      {{! Đơn hàng }}
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100 opacity-50">
+          <div class="card-body p-4">
+            <div class="d-flex align-items-center mb-3">
+              <div
+                class="rounded-3 p-3 me-3"
+                style="background: rgba(168, 188, 104, 0.15);"
+              >
+                <i class="bi bi-receipt fs-3" style="color: #A8BC68;"></i>
+              </div>
+              <div>
+                <h6 class="fw-bold mb-0" style="color:#2E2F13;">Đơn hàng</h6>
+                <small class="text-muted">Xử lý đơn hàng</small>
+              </div>
+            </div>
+            <p class="text-muted small mb-0">
+              Xem và xử lý các đơn hàng từ khách.
+            </p>
+          </div>
+          <div class="card-footer bg-transparent border-0 py-3">
+            <span class="badge bg-secondary">Sắp ra mắt</span>
+          </div>
+        </div>
+      </div>
+
+      {{! Thống kê }}
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100 opacity-50">
+          <div class="card-body p-4">
+            <div class="d-flex align-items-center mb-3">
+              <div
+                class="rounded-3 p-3 me-3"
+                style="background: rgba(168, 188, 104, 0.15);"
+              >
+                <i
+                  class="bi bi-graph-up-arrow fs-3"
+                  style="color: #A8BC68;"
+                ></i>
+              </div>
+              <div>
+                <h6 class="fw-bold mb-0" style="color:#2E2F13;">Thống kê</h6>
+                <small class="text-muted">Phân tích doanh số</small>
+              </div>
+            </div>
+            <p class="text-muted small mb-0">
+              Xem báo cáo doanh thu và phân tích.
+            </p>
+          </div>
+          <div class="card-footer bg-transparent border-0 py-3">
+            <span class="badge bg-secondary">Sắp ra mắt</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  {{else}}
+    {{! ========== NO SELLER - REGISTER CTA ========== }}
+    <div class="row justify-content-center">
+      <div class="col-md-8 col-lg-6">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body text-center py-5 px-4">
+            <div class="mb-4">
+              <div
+                class="rounded-circle d-inline-flex align-items-center justify-content-center"
+                style="width: 100px; height: 100px; background: rgba(168, 188, 104, 0.15);"
+              >
+                <i class="bi bi-shop display-4" style="color: #A8BC68;"></i>
+              </div>
+            </div>
+            <h3 class="fw-bold mb-2" style="color:#2E2F13">Bắt đầu bán hàng
+              ngay!</h3>
+            <p class="text-muted mb-4">
+              Đăng ký trở thành Seller để mở shop và bắt đầu kinh doanh trên
+              OpenMarket. Hàng triệu khách hàng đang chờ bạn!
+            </p>
+            <a
+              href="/seller/register"
+              class="btn btn-lg px-5"
+              style="background:#A8BC68; color:#2E2F13"
+            >
+              <i class="bi bi-shop me-2"></i>Đăng ký Seller ngay
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  {{/if}}
+
+</div>
+
+<style>
+  .hover-lift { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+  .hover-lift:hover { transform: translateY(-4px); box-shadow: 0 8px 25px
+  rgba(0,0,0,0.1) !important; }
+</style>

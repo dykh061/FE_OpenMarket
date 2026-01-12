@@ -1,9 +1,9 @@
 // src/controllers/home.controller.js
 
-const BE_BASE_URL = "http://localhost:8080/v1";
+const { withApi } = require("../helper/apiClient");
 
-exports.home = async (req, res) => {
-  try {
+exports.home = withApi(
+  async (req, res, api) => {
     // =========================
     // HERO + CATEGORY
     // =========================
@@ -37,14 +37,9 @@ exports.home = async (req, res) => {
     // =========================
     // LOAD PRODUCTS FROM BE
     // =========================
-    const response = await fetch(
-      `${BE_BASE_URL}/products?page=${page}&limit=${limit}`
-    );
-    const result = await response.json();
-
-    if (!response.ok) {
-      throw new Error("Không tải được danh sách sản phẩm");
-    }
+    const result = await api.get("/products", {
+      query: { page, limit },
+    });
 
     const totalItems = result.paging?.total || 0;
     const totalPages = Math.ceil(totalItems / limit);
@@ -94,15 +89,18 @@ exports.home = async (req, res) => {
       dealsOfTheDay,
       pagination,
     });
-  } catch (err) {
-    console.error("HOME ERROR:", err.message);
+  },
+  {
+    onError: (err, req, res) => {
+      console.error("HOME ERROR:", err?.message || err);
 
-    res.render("pages/home", {
-      heroSlides: [],
-      categories: [],
-      featuredProducts: [],
-      dealsOfTheDay: [],
-      pagination: null,
-    });
+      res.render("pages/home", {
+        heroSlides: [],
+        categories: [],
+        featuredProducts: [],
+        dealsOfTheDay: [],
+        pagination: null,
+      });
+    },
   }
-};
+);

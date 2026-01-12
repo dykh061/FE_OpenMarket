@@ -1,143 +1,175 @@
 // src/controllers/cart.controller.js
 
-const BE_BASE_URL = "http://localhost:8080/v1";
+const { withApi, ApiError } = require("../helper/apiClient");
+
+function ensureSignedIn(req, res) {
+  const token = req.cookies?.access_token;
+  if (!token) {
+    res.redirect("/signin");
+    return false;
+  }
+  return true;
+}
 
 // ======================
 // GET /cart
 // ======================
-exports.index = async (req, res) => {
-  try {
-    const token = req.cookies?.access_token;
-    if (!token) return res.redirect("/signin");
+exports.index = withApi(
+  async (req, res, api) => {
+    if (!ensureSignedIn(req, res)) return;
 
-    // ✅ GỌI API DETAIL (ĐÚNG)
-    const detailRes = await fetch(`${BE_BASE_URL}/carts/items/detail`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
-
-    const detailJson = await detailRes.json();
-
-    if (!detailRes.ok) {
-      throw new Error(detailJson?.message || "Cannot load cart detail");
-    }
-
-    const items = detailJson.data || [];
+    // REQUIRED API (BE decision): GET /v1/carts/items/detail
+    // Returns enriched cart items for UI.
+    const detailRes = await api.get("/carts/items/detail");
+    const itemsRaw = Array.isArray(detailRes?.data) ? detailRes.data : [];
 
     let subtotal = 0;
 
-    const cartItems = items.map((item) => {
-      const price = Number(item.price);
-      const quantity = item.quantity;
+    const cartItems = itemsRaw.map((item) => {
+      const variantId = item?.variant_id;
+      const quantity = Number(item?.quantity);
+      const price = Number(item?.price);
 
       subtotal += price * quantity;
 
       return {
-        variant_id: item.variant_id,
-        title: item.product.name,
-        image: item.product.image,
+        variant_id: variantId,
+        title: item?.product?.name,
+        image: item?.product?.image,
         price,
         quantity,
-        attributes: item.attributes, // nếu sau muốn render
+        attributes: item?.attributes,
       };
     });
 
     res.render("pages/cart", {
       cartItems,
       subtotal,
+      errorMessage: req.query?.error
+        ? decodeURIComponent(req.query.error)
+        : null,
     });
-  } catch (err) {
-    console.error("CART INDEX ERROR:", err.message);
-    res.render("pages/cart", {
-      cartItems: [],
-      subtotal: 0,
-    });
+  },
+  {
+    onError: (err, req, res) => {
+      console.error("CART INDEX ERROR:", err?.message || err);
+      if (res.headersSent) return;
+      res.render("pages/cart", {
+        cartItems: [],
+        subtotal: 0,
+      });
+    },
   }
-};
+);
 
 // ======================
 // POST /cart/add
 // ======================
-exports.add = async (req, res) => {
-  try {
-    const token = req.cookies?.access_token;
-    if (!token) return res.redirect("/signin");
+exports.add = withApi(
+  async (req, res, api) => {
+    if (!ensureSignedIn(req, res)) return;
 
-    const { variant_id, quantity } = req.body;
+    const variantId = Number(req.body?.variant_id);
+    const quantity = Number(req.body?.quantity ?? 1);
+    if (!variantId || !Number.isFinite(variantId)) return res.redirect("back");
 
-    await fetch(`${BE_BASE_URL}/carts/items`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({
-        variant_id: Number(variant_id),
-        quantity: Number(quantity),
-      }),
-    });
+    const body = {
+      variant_id: variantId,
+      quantity: Number.isFinite(quantity) ? quantity : 1,
+    };
+
+    try {
+      await api.post("/carts/items", { body });
+    } catch (err) {
+      // If cart does not exist yet, init it then retry once.
+      if (
+        err instanceof ApiError &&
+        (err.statusCode === 400 || err.statusCode === 404)
+      ) {
+        await api.post("/carts");
+        await api.post("/carts/items", { body });
+      } else {
+        throw err;
+      }
+    }
 
     res.redirect("/cart");
-  } catch (err) {
-    console.error("ADD CART ERROR:", err.message);
-    res.redirect("back");
+  },
+  {
+    onError: (err, req, res) => {
+      console.error("ADD CART ERROR:", err?.message || err);
+      if (res.headersSent) return;
+      const errMsg =
+        err?.response?.data?.message ||
+        err?.message ||
+        "Không thể thêm vào giỏ hàng. Vui lòng thử lại.";
+      res.redirect("/cart?error=" + encodeURIComponent(errMsg));
+    },
   }
-};
+);
 
 // ======================
 // POST /cart/update
 // ======================
-exports.update = async (req, res) => {
-  try {
-    const token = req.cookies?.access_token;
-    if (!token) return res.redirect("/signin");
+exports.update = withApi(
+  async (req, res, api) => {
+    if (!ensureSignedIn(req, res)) return;
 
-    const { variant_id, quantity } = req.body;
+    const variantId = Number(req.body?.variant_id);
+    const delta = Number(req.body?.quantity);
+    if (!variantId || !Number.isFinite(variantId)) return res.redirect("back");
+    if (!Number.isFinite(delta) || delta === 0) return res.redirect("/cart");
 
-    await fetch(`${BE_BASE_URL}/carts/items`, {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
+    // NOTE: BE currently treats quantity as "adjust delta".
+    await api.patch("/carts/items", {
+      body: {
+        variant_id: variantId,
+        quantity: delta,
       },
-      body: JSON.stringify({
-        variant_id: Number(variant_id),
-        quantity: Number(quantity),
-      }),
     });
 
     res.redirect("/cart");
-  } catch (err) {
-    console.error("UPDATE CART ERROR:", err.message);
-    res.redirect("back");
+  },
+  {
+    onError: (err, req, res) => {
+      console.error("UPDATE CART ERROR:", err?.message || err);
+      if (res.headersSent) return;
+      const errMsg =
+        err?.response?.data?.message ||
+        err?.message ||
+        "Không thể cập nhật giỏ hàng. Vui lòng thử lại.";
+      res.redirect("/cart?error=" + encodeURIComponent(errMsg));
+    },
   }
-};
+);
 
 // ======================
 // POST /cart/remove
 // ======================
-exports.remove = async (req, res) => {
-  try {
-    const token = req.cookies?.access_token;
-    if (!token) return res.redirect("/signin");
+exports.remove = withApi(
+  async (req, res, api) => {
+    if (!ensureSignedIn(req, res)) return;
 
-    const { variant_id } = req.body;
+    const variantId = Number(req.body?.variant_id);
+    if (!variantId || !Number.isFinite(variantId)) return res.redirect("back");
 
-    await fetch(`${BE_BASE_URL}/carts/items`, {
-      method: "DELETE",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
+    await api.delete("/carts/items", {
+      body: {
+        variant_id: variantId,
       },
-      body: JSON.stringify({
-        variant_id: Number(variant_id),
-      }),
     });
 
     res.redirect("/cart");
-  } catch (err) {
-    console.error("REMOVE CART ERROR:", err.message);
-    res.redirect("back");
+  },
+  {
+    onError: (err, req, res) => {
+      console.error("REMOVE CART ERROR:", err?.message || err);
+      if (res.headersSent) return;
+      const errMsg =
+        err?.response?.data?.message ||
+        err?.message ||
+        "Không thể xóa sản phẩm. Vui lòng thử lại.";
+      res.redirect("/cart?error=" + encodeURIComponent(errMsg));
+    },
   }
-};
+);

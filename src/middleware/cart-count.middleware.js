@@ -1,4 +1,4 @@
-const BE_BASE_URL = "http://localhost:8080/v1";
+const { createApiClient, ApiError } = require("../helper/apiClient");
 
 module.exports = async function cartCountMiddleware(req, res, next) {
   try {
@@ -8,27 +8,26 @@ module.exports = async function cartCountMiddleware(req, res, next) {
       return next();
     }
 
-    // BE đang expose endpoint trả chi tiết item + quantity
-    // (cart.controller cũng dùng endpoint này)
-    const response = await fetch(`${BE_BASE_URL}/carts/items/detail`, {
-      headers: {
-        Authorization: `Bearer ${req.cookies.access_token}`,
-      },
-    });
+    const api = createApiClient(req, res);
 
-    if (!response.ok) {
-      res.locals.cartItemCount = 0;
-      return next();
-    }
-
-    const result = await response.json();
-
-    const items = Array.isArray(result?.data) ? result.data : [];
+    // SPFE: GET /v1/carts
+    const cartRes = await api.get("/carts");
+    const cart = cartRes?.data || {};
+    const items = Array.isArray(cart.items) ? cart.items : [];
 
     // Hiển thị số sản phẩm KHÁC NHAU trong giỏ (số dòng item)
     res.locals.cartItemCount = items.length;
   } catch (err) {
-    console.error("CART COUNT ERROR:", err.message);
+    // Nếu cart chưa được init hoặc lỗi khác → count = 0
+    if (
+      err instanceof ApiError &&
+      (err.statusCode === 400 || err.statusCode === 404)
+    ) {
+      res.locals.cartItemCount = 0;
+      return next();
+    }
+
+    console.error("CART COUNT ERROR:", err?.message || err);
     res.locals.cartItemCount = 0;
   }
 

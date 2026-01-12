@@ -1,0 +1,157 @@
+{{!-- Admin Sellers List --}}
+
+{{!-- Alerts --}}
+{{#if successMsg}}
+  <div class="alert alert-success alert-dismissible fade show" role="alert">
+    <i class="bi bi-check-circle me-2"></i>
+    {{successMsg}}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+{{/if}}
+
+{{#if errorMsg}}
+  <div class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="bi bi-exclamation-circle me-2"></i>
+    {{errorMsg}}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+{{/if}}
+
+{{!-- Filter Card --}}
+<div class="card mb-4">
+  <div class="card-body">
+    <form method="GET" action="/admin/sellers" class="row g-3 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold text-muted">Trạng thái</label>
+        <select name="status" class="form-select">
+          <option value="">Tất cả</option>
+          <option value="1" {{#ifEquals filter.status "1"}}selected{{/ifEquals}}>Active</option>
+          <option value="0" {{#ifEquals filter.status "0"}}selected{{/ifEquals}}>Locked</option>
+        </select>
+      </div>
+
+      <div class="col-md-5">
+        <label class="form-label small fw-semibold text-muted">Tìm kiếm</label>
+        <input
+          type="text"
+          name="keyword"
+          class="form-control"
+          placeholder="Shop name, email..."
+          value="{{filter.keyword}}"
+        />
+      </div>
+
+      <div class="col-md-4">
+        <button type="submit" class="btn btn-primary">
+          <i class="bi bi-search me-1"></i>
+          Tìm kiếm
+        </button>
+        <a href="/admin/sellers" class="btn btn-outline-secondary ms-2">
+          <i class="bi bi-x-lg me-1"></i>
+          Xóa bộ lọc
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+
+{{!-- Sellers Table --}}
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="bg-light">
+          <tr>
+            <th class="ps-4">Shop</th>
+            <th>Chủ shop</th>
+            <th>Email</th>
+            <th>SĐT</th>
+            <th>Trạng thái</th>
+            <th class="text-end pe-4">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{#each sellers}}
+            <tr>
+              <td class="ps-4">
+                <div class="fw-semibold">{{this.shop_name}}</div>
+                <div class="text-muted small">ID: {{this.id}}</div>
+              </td>
+              <td>{{this.user_name}}</td>
+              <td>
+                <a href="mailto:{{this.user_email}}" class="text-decoration-none">
+                  {{this.user_email}}
+                </a>
+              </td>
+              <td>{{this.shop_phone}}</td>
+              <td>
+                {{#ifEquals this.status 1}}
+                  <span class="status-badge active">Active</span>
+                {{else}}
+                  <span class="status-badge locked">Locked</span>
+                {{/ifEquals}}
+              </td>
+              <td class="text-end pe-4">
+                <a
+                  href="/admin/sellers/{{this.id}}"
+                  class="btn btn-sm btn-outline-primary"
+                >
+                  <i class="bi bi-eye"></i>
+                  Chi tiết
+                </a>
+              </td>
+            </tr>
+          {{else}}
+            <tr>
+              <td colspan="6" class="text-center py-5 text-muted">
+                <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                Không có seller nào
+              </td>
+            </tr>
+          {{/each}}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {{!-- Pagination --}}
+  {{#if pagination.totalPages}}
+    {{#if (gt pagination.totalPages 1)}}
+      <div class="card-footer bg-white border-top">
+        <nav class="d-flex justify-content-between align-items-center">
+          <div class="text-muted small">
+            Trang {{pagination.currentPage}} / {{pagination.totalPages}}
+            (Tổng: {{paging.total}} sellers)
+          </div>
+
+          <ul class="pagination pagination-sm mb-0">
+            {{!-- Prev --}}
+            <li class="page-item {{#unless pagination.hasPrev}}disabled{{/unless}}">
+              <a
+                class="page-link"
+                href="/admin/sellers?page={{pagination.prevPage}}&status={{filter.status}}&keyword={{filter.keyword}}"
+              >
+                <i class="bi bi-chevron-left"></i>
+              </a>
+            </li>
+
+            {{!-- Current --}}
+            <li class="page-item active">
+              <span class="page-link">{{pagination.currentPage}}</span>
+            </li>
+
+            {{!-- Next --}}
+            <li class="page-item {{#unless pagination.hasNext}}disabled{{/unless}}">
+              <a
+                class="page-link"
+                href="/admin/sellers?page={{pagination.nextPage}}&status={{filter.status}}&keyword={{filter.keyword}}"
+              >
+                <i class="bi bi-chevron-right"></i>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    {{/if}}
+  {{/if}}
+</div>

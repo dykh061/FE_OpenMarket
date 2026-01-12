@@ -7,37 +7,124 @@
   </div>
 
   {{#ifEquals step "address"}}
-    <form method="POST" action="/checkout?step=delivery">
-      <h5>Shipping Address</h5>
-      <input class="form-control mb-2" placeholder="Full Name" required />
-      <input class="form-control mb-2" placeholder="Address" required />
-      <button class="btn btn-success">Continue</button>
-    </form>
-  {{/ifEquals}}
-
-  {{#ifEquals step "delivery"}}
     <form method="POST" action="/checkout?step=payment">
-      <h5>Delivery Method</h5>
-      <select class="form-select mb-2">
-        <option>Standard</option>
-        <option>Express</option>
-      </select>
-      <button class="btn btn-success">Continue</button>
+      <h5>Shipping Address</h5>
+
+      {{#if addresses.length}}
+        <div class="list-group mb-3">
+          {{#each addresses}}
+            <label class="list-group-item d-flex gap-2 align-items-start">
+              <input
+                class="form-check-input mt-1"
+                type="radio"
+                name="address_id"
+                value="{{id}}"
+                required
+              />
+              <div>
+                <div class="fw-semibold">{{address}}</div>
+                <div class="small text-muted">{{city}}</div>
+              </div>
+            </label>
+          {{/each}}
+        </div>
+        <div class="d-flex justify-content-between align-items-center">
+          <a class="btn btn-outline-secondary" href="/dashboard/addresses">
+            Manage addresses
+          </a>
+          <button class="btn btn-success">Continue</button>
+        </div>
+      {{else}}
+        <div class="alert alert-warning">
+          You don't have any saved addresses. Please create one in Dashboard →
+          Addresses.
+        </div>
+        <a class="btn btn-outline-secondary" href="/dashboard/addresses">
+          Go to Dashboard Addresses
+        </a>
+      {{/if}}
     </form>
   {{/ifEquals}}
 
   {{#ifEquals step "payment"}}
     <form method="POST" action="/checkout?step=review">
       <h5>Payment</h5>
-      <input class="form-control mb-2" placeholder="Card Number" />
+      <input type="hidden" name="address_id" value="{{addressId}}" />
+      <div class="list-group mb-3">
+        <label class="list-group-item d-flex gap-2 align-items-start">
+          <input
+            class="form-check-input mt-1"
+            type="radio"
+            name="payment_method"
+            value="cod"
+            checked
+          />
+          <div>
+            <div class="fw-semibold">Thanh toán khi nhận hàng (COD)</div>
+            <div class="small text-muted">Bạn sẽ thanh toán khi nhận hàng.</div>
+          </div>
+        </label>
+      </div>
       <button class="btn btn-success">Continue</button>
     </form>
   {{/ifEquals}}
 
   {{#ifEquals step "review"}}
-    <h5>Review Order</h5>
-    <p>Total: <strong>${{total}}</strong></p>
-    <button class="btn btn-primary">Place Order</button>
+    <h5>Xem lại đơn hàng</h5>
+
+    {{#if errorMessage}}
+      <div class="alert alert-danger">{{errorMessage}}</div>
+    {{/if}}
+
+    {{#if cartItems.length}}
+      <div class="card mb-4">
+        <div class="card-body">
+          {{#each cartItems}}
+            <div class="d-flex gap-3 mb-3 pb-3 border-bottom">
+              {{#if image}}
+                <img
+                  src="{{image}}"
+                  class="rounded"
+                  style="width:60px; height:60px; object-fit:cover"
+                />
+              {{else}}
+                <div
+                  class="rounded bg-light d-flex align-items-center justify-content-center"
+                  style="width:60px; height:60px"
+                >
+                  <span class="text-muted small">No img</span>
+                </div>
+              {{/if}}
+              <div class="flex-grow-1">
+                <div class="fw-semibold">{{title}}</div>
+                <div class="small text-muted">Số lượng:
+                  {{quantity}}
+                  ×
+                  {{formatVND price}}</div>
+                {{#if attributes}}
+                  <div class="small text-muted">{{#each attributes}}{{#unless
+                        @first
+                      }} • {{/unless}}{{@key}}:
+                      {{this}}{{/each}}</div>
+                {{/if}}
+              </div>
+            </div>
+          {{/each}}
+        </div>
+      </div>
+    {{else}}
+      <div class="alert alert-warning mb-4">Giỏ hàng trống</div>
+    {{/if}}
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <span class="fs-5">Tổng cộng:</span>
+      <strong class="fs-4" style="color:#C1121F">{{formatVND total}}</strong>
+    </div>
+
+    <form method="POST" action="/checkout?step=place-order">
+      <input type="hidden" name="address_id" value="{{addressId}}" />
+      <button type="submit" class="btn btn-success btn-lg w-100">Đặt hàng</button>
+    </form>
   {{/ifEquals}}
 
 </div>

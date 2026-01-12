@@ -1,0 +1,199 @@
+{{! filepath: src/views/pages/seller/variant-form.hbs }}
+<div class="container py-4">
+  {{! BREADCRUMB }}
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item">
+        <a href="/seller/dashboard" class="text-decoration-none">
+          <i class="bi bi-speedometer2 me-1"></i>Dashboard
+        </a>
+      </li>
+      <li class="breadcrumb-item">
+        <a href="/seller/products" class="text-decoration-none">Sản phẩm</a>
+      </li>
+      <li class="breadcrumb-item">
+        <a href="/seller/products/{{productId}}/variants" class="text-decoration-none">Biến thể</a>
+      </li>
+      <li class="breadcrumb-item active" aria-current="page">
+        {{#if isEdit}}Chỉnh sửa{{else}}Thêm mới{{/if}}
+      </li>
+    </ol>
+  </nav>
+
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3 border-bottom">
+          <h4 class="fw-bold mb-0" style="color:#2E2F13">
+            <i class="bi bi-{{#if isEdit}}pencil-square{{else}}plus-circle{{/if}} me-2" style="color:#A8BC68"></i>
+            {{#if isEdit}}Chỉnh sửa biến thể{{else}}Thêm biến thể mới{{/if}}
+          </h4>
+        </div>
+        <div class="card-body p-4">
+          {{#if product}}
+            <div class="d-flex align-items-center gap-2 mb-4 p-3 bg-light rounded">
+              <i class="bi bi-box text-muted"></i>
+              <span class="text-muted">Sản phẩm:</span>
+              <strong>{{product.name}}</strong>
+            </div>
+          {{/if}}
+
+          {{#if errorMsg}}
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+              <i class="bi bi-exclamation-triangle-fill me-2"></i>{{errorMsg}}
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+          {{/if}}
+
+          <form
+            method="POST"
+            action="{{#if isEdit}}/seller/products/{{productId}}/variants/{{variant.id}}/update{{else}}/seller/products/{{productId}}/variants{{/if}}"
+            id="variantForm"
+          >
+            {{! ATTRIBUTES SECTION }}
+            {{#if isEdit}}
+              {{! ===== EDIT MODE: Attributes are READ-ONLY ===== }}
+              <div class="mb-4">
+                <label class="form-label fw-semibold">
+                  <i class="bi bi-tags me-1"></i>Thuộc tính
+                  <span class="text-muted fw-normal small">(Không thể thay đổi)</span>
+                </label>
+                
+                {{#if variant.attributesDisplay}}
+                  <div class="card border">
+                    <div class="card-body py-3">
+                      <div class="d-flex flex-wrap gap-2">
+                        {{#each variant.attributesDisplay}}
+                          <span class="badge bg-primary bg-opacity-10 text-primary fs-6 fw-normal py-2 px-3">
+                            <i class="bi bi-tag me-1"></i>{{name}}: {{value}}
+                          </span>
+                        {{/each}}
+                      </div>
+                    </div>
+                  </div>
+                {{else}}
+                  <div class="card border">
+                    <div class="card-body py-3">
+                      <span class="text-muted"><i class="bi bi-dash-circle me-1"></i>Biến thể này không có thuộc tính</span>
+                    </div>
+                  </div>
+                {{/if}}
+                
+                <div class="alert alert-light border mt-3 mb-0">
+                  <i class="bi bi-info-circle text-primary me-2"></i>
+                  <small>
+                    <strong>Lưu ý:</strong> Thuộc tính biến thể không thể thay đổi sau khi tạo.
+                    Nếu cần thuộc tính khác, hãy <a href="/seller/products/{{productId}}/variants">xóa biến thể này</a> và tạo mới.
+                  </small>
+                </div>
+              </div>
+            {{else}}
+              {{! ===== CREATE MODE: Checkbox cho phép chọn ===== }}
+              {{#if attributes.length}}
+                <div class="mb-4">
+                  <label class="form-label fw-semibold">
+                    <i class="bi bi-tags me-1"></i>Thuộc tính
+                    <span class="text-muted fw-normal small">(Chọn giá trị cho biến thể)</span>
+                  </label>
+                  
+                  {{#each attributes}}
+                    <div class="card mb-3 border">
+                      <div class="card-header bg-light py-2 border-bottom">
+                        <strong><i class="bi bi-tag me-1"></i>{{name}}</strong>
+                      </div>
+                      <div class="card-body py-3">
+                        <div class="row">
+                          {{#each values}}
+                            <div class="col-6 col-md-4 col-lg-3 mb-2">
+                              <div class="form-check">
+                                <input 
+                                  class="form-check-input" 
+                                  type="checkbox" 
+                                  name="attribute_value_ids" 
+                                  value="{{id}}" 
+                                  id="attr_{{id}}"
+                                >
+                                <label class="form-check-label" for="attr_{{id}}">
+                                  {{value}}
+                                </label>
+                              </div>
+                            </div>
+                          {{/each}}
+                        </div>
+                      </div>
+                    </div>
+                  {{/each}}
+                </div>
+              {{else}}
+                {{#if categoryId}}
+                  <div class="alert alert-info mb-4">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Danh mục này chưa có thuộc tính. Biến thể sẽ được tạo mà không có thuộc tính.
+                  </div>
+                {{else}}
+                  <div class="alert alert-warning mb-4">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    <strong>Sản phẩm chưa có danh mục!</strong>
+                    Vui lòng <a href="/seller/products/{{productId}}/edit">chọn danh mục</a> trước khi tạo biến thể.
+                  </div>
+                {{/if}}
+              {{/if}}
+            {{/if}}
+
+            {{! PRICE & STOCK SECTION }}
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-semibold">
+                  <i class="bi bi-currency-dollar me-1"></i>Giá bán (VNĐ) <span class="text-danger">*</span>
+                </label>
+                <div class="input-group">
+                  <input
+                    type="number"
+                    class="form-control form-control-lg"
+                    name="price"
+                    value="{{#if variant}}{{variant.price}}{{else}}0{{/if}}"
+                    min="0"
+                    step="1000"
+                    required
+                  />
+                  <span class="input-group-text">₫</span>
+                </div>
+              </div>
+
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-semibold">
+                  <i class="bi bi-boxes me-1"></i>Số lượng tồn kho <span class="text-danger">*</span>
+                </label>
+                <input
+                  type="number"
+                  class="form-control form-control-lg"
+                  name="stock_quantity"
+                  value="{{#if variant}}{{variant.stock_quantity}}{{else}}0{{/if}}"
+                  min="0"
+                  required
+                />
+              </div>
+            </div>
+          </div>
+
+          {{! FORM ACTIONS }}
+          <div class="card-footer bg-light py-3 d-flex justify-content-between align-items-center">
+            <a href="/seller/products/{{productId}}/variants" class="btn btn-link text-muted p-0">
+              <i class="bi bi-arrow-left me-1"></i> Quay lại
+            </a>
+            <div class="d-flex gap-2">
+              <a href="/seller/products/{{productId}}/variants" class="btn btn-outline-secondary">
+                Hủy
+              </a>
+              <button type="submit" class="btn shadow-sm" style="background:#A8BC68; color:#2E2F13">
+                <i class="bi bi-{{#if isEdit}}check-lg{{else}}plus-lg{{/if}} me-1"></i>
+                {{#if isEdit}}Cập nhật biến thể{{else}}Tạo biến thể{{/if}}
+              </button>
+            </div>
+          </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
