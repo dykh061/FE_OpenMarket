@@ -1,0 +1,25 @@
+<nav class="d-flex justify-content-center my-4">
+  <ul class="pagination">
+
+    <li class="page-item {{#if isFirstPage}}disabled{{/if}}">
+      <a class="page-link" href="?page={{prevPage}}">«</a>
+    </li>
+
+    {{#each pages}}
+      {{#if this.isEllipsis}}
+        <li class="page-item disabled"><span class="page-link">…</span></li>
+      {{else}}
+        <li class="page-item {{#if this.active}}active{{/if}}">
+          <a class="page-link" href="?page={{this.number}}">
+            {{this.number}}
+          </a>
+        </li>
+      {{/if}}
+    {{/each}}
+
+    <li class="page-item {{#if isLastPage}}disabled{{/if}}">
+      <a class="page-link" href="?page={{nextPage}}">»</a>
+    </li>
+
+  </ul>
+</nav>

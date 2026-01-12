@@ -1,0 +1,19 @@
+{
+  "name": "openmarket-express",
+  "version": "1.0.0",
+  "description": "OpenMarket FE using Express + Handlebars + Bootstrap",
+  "main": "src/app.js",
+  "scripts": {
+    "dev": "nodemon src/app.js",
+    "start": "node src/app.js"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "express": "^4.19.2",
+    "express-handlebars": "^7.1.2",
+    "morgan": "^1.10.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.3"
+  }
+}

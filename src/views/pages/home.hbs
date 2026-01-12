@@ -1,0 +1,138 @@
+<div style="background:#D6E3A1">
+
+  <!-- HERO CAROUSEL -->
+  <div id="heroCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel">
+    <div class="carousel-indicators">
+      {{#each heroSlides}}
+      <button
+        type="button"
+        data-bs-target="#heroCarousel"
+        data-bs-slide-to="{{@index}}"
+        {{#if @first}}class="active"{{/if}}
+      ></button>
+      {{/each}}
+    </div>
+
+    <div class="carousel-inner">
+      {{#each heroSlides}}
+      <div class="carousel-item {{#if @first}}active{{/if}}">
+        <div class="position-relative" style="height:450px; background:linear-gradient(135deg, #2E2F13 0%, #4A4F25 100%)">
+          <div class="position-absolute top-0 start-0 w-100 h-100" style="background-image:url({{image}}); background-size:cover; background-position:center; opacity:0.3"></div>
+          
+          <div class="position-relative h-100 d-flex align-items-center">
+            <div class="container">
+              <div class="row">
+                <div class="col-lg-6">
+                  <h1 class="display-4 fw-bold text-white mb-3">{{title}}</h1>
+                  <p class="lead text-white mb-4">{{subtitle}}</p>
+                  <a href="/products" class="btn btn-lg px-5 py-3 fw-semibold" style="background:#A8BC68; color:#2E2F13">
+                    {{cta}}
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {{/each}}
+    </div>
+
+    <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+      <span class="carousel-control-prev-icon"></span>
+      <span class="visually-hidden">Previous</span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+      <span class="carousel-control-next-icon"></span>
+      <span class="visually-hidden">Next</span>
+    </button>
+  </div>
+
+  <!-- CATEGORIES -->
+  <div class="container py-5">
+    <h3 class="fw-bold mb-4" style="color:#2E2F13">Mua sắm theo danh mục</h3>
+    <div class="row g-3">
+      {{#each categories}}
+      <div class="col-6 col-md-4 col-lg-2">
+        <a href="{{link}}" class="text-decoration-none">
+          <div class="card border-0 shadow-sm h-100 overflow-hidden" style="transition:transform 0.2s">
+            <div style="padding-top:100%; position:relative; overflow:hidden">
+              <img
+                src="http://localhost:9000/duy/product/5eb6f082ae0c5b3907774eb22f885d59.jpg"
+                class="position-absolute top-0 start-0 w-100 h-100"
+                style="object-fit:cover"
+                alt="{{name}}"
+              />
+            </div>
+            <div class="card-body text-center py-3">
+              <h6 class="mb-0 fw-semibold" style="color:#2E2F13">{{name}}</h6>
+            </div>
+          </div>
+        </a>
+      </div>
+      {{/each}}
+    </div>
+  </div>
+
+  <!-- FEATURED PRODUCTS -->
+  <div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h3 class="fw-bold mb-0" style="color:#2E2F13">Ưu đãi hôm nay</h3>
+      <a href="/products" class="text-decoration-none fw-semibold" style="color:#4A4F25">
+        Xem tất cả ưu đãi →
+      </a>
+    </div>
+    <div class="row g-4">
+      {{#each featuredProducts}}
+        {{> product-card}}
+      {{/each}}
+    </div>
+  </div>
+
+  <!-- DEALS OF THE DAY -->
+  <div class="container py-4 pb-5">
+    <h3 class="fw-bold mb-4" style="color:#2E2F13">Sản phẩm nổi bật</h3>
+    <div class="row g-4">
+      {{#each dealsOfTheDay}}
+        {{> product-card}}
+      {{/each}}
+    </div>
+  </div>
+
+  {{#if pagination}}
+  {{> pagination pagination}}
+{{/if}}
+
+  <!-- NEWSLETTER -->
+  <div class="py-5" style="background:#4A4F25">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-lg-8 text-center">
+          <h4 class="text-white fw-bold mb-3">Đăng ký nhận bản tin</h4>
+          <p class="text-white opacity-75 mb-4">Nhận ưu đãi độc quyền và cập nhật sản phẩm mới nhất</p>
+          <form class="row g-2 justify-content-center">
+            <div class="col-md-6">
+              <input
+                type="email"
+                class="form-control form-control-lg"
+                placeholder="Nhập email của bạn"
+                style="border:none"
+              />
+            </div>
+            <div class="col-auto">
+              <button type="submit" class="btn btn-lg fw-semibold" style="background:#A8BC68; color:#2E2F13">
+                Đăng ký
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<style>
+.card:hover {
+  transform: translateY(-5px);
+}
+</style>

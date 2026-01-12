@@ -1,0 +1,19 @@
+<div class="d-flex align-items-center gap-1">
+  {{#each stars}}
+    <span class="text-warning">
+      {{#if this.filled}}★{{else}}☆{{/if}}
+    </span>
+  {{/each}}
+
+  {{#if showNumber}}
+    <span class="small text-dark ms-1">
+      {{rating}}
+    </span>
+  {{/if}}
+
+  {{#if reviewCount}}
+    <span class="small text-muted ms-1">
+      ({{reviewCount}})
+    </span>
+  {{/if}}
+</div>

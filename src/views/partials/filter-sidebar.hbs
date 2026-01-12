@@ -1,0 +1,61 @@
+<form method="GET" action="/products" class="card p-3 mb-4">
+
+  <h6 class="mb-3">Filter by</h6>
+
+  <!-- Department -->
+  <div class="mb-3">
+    <strong>Department</strong>
+    {{#each filters.department}}
+    <div class="form-check">
+      <input
+        class="form-check-input"
+        type="checkbox"
+        name="department"
+        value="{{this}}"
+        {{#ifChecked ../activeFilters.department this}}checked{{/ifChecked}}
+      />
+      <label class="form-check-label">{{this}}</label>
+    </div>
+    {{/each}}
+  </div>
+
+  <!-- Brand -->
+  <div class="mb-3">
+    <strong>Brand</strong>
+    {{#each filters.brand}}
+    <div class="form-check">
+      <input
+        class="form-check-input"
+        type="checkbox"
+        name="brand"
+        value="{{this}}"
+        {{#ifChecked ../activeFilters.brand this}}checked{{/ifChecked}}
+      />
+      <label class="form-check-label">{{this}}</label>
+    </div>
+    {{/each}}
+  </div>
+
+  <!-- Price -->
+  <div class="mb-3">
+    <strong>Price</strong>
+    <input type="number" name="minPrice" class="form-control mb-2" placeholder="Min" value="{{activeFilters.minPrice}}">
+    <input type="number" name="maxPrice" class="form-control" placeholder="Max" value="{{activeFilters.maxPrice}}">
+  </div>
+
+  <!-- Rating -->
+  <div class="mb-3">
+    <strong>Customer Rating</strong>
+    <select name="rating" class="form-select">
+      <option value="">All</option>
+      <option value="4">4★ & up</option>
+      <option value="3">3★ & up</option>
+    </select>
+  </div>
+
+  <button class="btn btn-success w-100 mt-2">Apply Filters</button>
+
+  {{#if hasActiveFilters}}
+  <a href="/products" class="btn btn-outline-secondary w-100 mt-2">Clear all</a>
+  {{/if}}
+</form>

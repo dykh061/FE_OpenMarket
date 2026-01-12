@@ -1,0 +1,301 @@
+/* ===== BRAND COLORS ===== */
+:root {
+  --primary-dark: #2e2f13;
+  --primary-light: #a8bc68;
+  --secondary-dark: #4a4f25;
+  --bg-light: #d6e3a1;
+  --text-dark: #2e2f13;
+  --price-red: #c1121f;
+}
+
+/* ===== GLOBAL ===== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--bg-light);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  color: var(--text-dark);
+  line-height: 1.6;
+}
+
+/* ===== SMOOTH SCROLLING ===== */
+html {
+  scroll-behavior: smooth;
+}
+
+/* ===== CUSTOM SCROLLBAR ===== */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--secondary-dark);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary-dark);
+}
+
+/* ===== CAROUSEL CUSTOM ===== */
+.carousel-control-prev,
+.carousel-control-next {
+  width: 60px;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.carousel:hover .carousel-control-prev,
+.carousel:hover .carousel-control-next {
+  opacity: 1;
+}
+
+.carousel-indicators {
+  margin-bottom: 20px;
+}
+
+.carousel-indicators [data-bs-target] {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid white;
+  background-color: transparent;
+  opacity: 0.7;
+}
+
+.carousel-indicators .active {
+  background-color: white;
+  opacity: 1;
+}
+
+/* ===== CARD ANIMATIONS ===== */
+.card {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ===== BUTTONS ===== */
+.btn {
+  transition: all 0.2s;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+/* ===== FORM CONTROLS ===== */
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--primary-light);
+  box-shadow: 0 0 0 0.2rem rgba(168, 188, 104, 0.25);
+}
+
+/* ===== LINKS ===== */
+a {
+  transition: color 0.2s;
+}
+
+/* ===== IMAGES ===== */
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ===== BADGE ===== */
+.badge {
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .carousel-item {
+    height: 300px !important;
+  }
+
+  h1.display-4 {
+    font-size: 2rem !important;
+  }
+
+  .lead {
+    font-size: 1rem !important;
+  }
+}
+
+/* ===== UTILITIES ===== */
+.text-price {
+  color: var(--price-red) !important;
+}
+
+.bg-brand {
+  background-color: var(--primary-light) !important;
+}
+
+.text-brand {
+  color: var(--primary-light) !important;
+}
+
+/* ===== HEADER ===== */
+.header-main {
+  background: var(--primary-dark);
+  color: white;
+}
+
+.header-secondary {
+  background: var(--secondary-dark);
+}
+
+/* ===== BUTTONS ===== */
+.btn-brand {
+  background: var(--primary-light);
+  color: #2e2f13;
+}
+
+.btn-brand:hover {
+  background: #6b7331;
+  color: white;
+}
+
+/* ===== PRODUCT CARD ===== */
+.product-card img {
+  object-fit: cover;
+}
+
+.product-price {
+  color: #c1121f;
+  font-weight: bold;
+}
+
+/* ===== PRODUCT CARD HOVER ===== */
+.product-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15) !important;
+}
+
+/* ===== STICKY SIDEBAR ===== */
+@media (min-width: 992px) {
+  .sticky-top {
+    position: sticky;
+  }
+}
+
+/* ===== FILTER COLLAPSE ARROW ===== */
+.btn-link[data-bs-toggle="collapse"]:not(.collapsed) span:last-child {
+  transform: rotate(180deg);
+  display: inline-block;
+}
+
+/* ===== RATING PROGRESS BAR ===== */
+.progress {
+  background-color: #e9ecef;
+}
+
+/* ===== PRODUCT DETAIL THUMBNAIL HOVER ===== */
+.card[style*="cursor:pointer"]:hover {
+  border-color: #a8bc68 !important;
+  transform: scale(1.05);
+  transition: all 0.2s;
+}
+
+/* ===== FORM CONTROL FOCUS (consistency) ===== */
+input[type="number"]:focus {
+  border-color: #a8bc68;
+  box-shadow: 0 0 0 0.2rem rgba(168, 188, 104, 0.25);
+}
+
+/* ===== BUTTON ACTIVE STATE ===== */
+.btn-outline-secondary.active {
+  background: #a8bc68;
+  color: #2e2f13;
+  border-color: #a8bc68;
+}
+
+/* ===== DASHBOARD NAV LINKS ===== */
+.nav-link {
+  color: #666;
+  border-radius: 0;
+  transition: all 0.2s;
+}
+
+.nav-link:hover {
+  background: #f8f9fa;
+  color: #2e2f13;
+}
+
+.nav-link.active {
+  background: #a8bc68;
+  color: #2e2f13;
+  font-weight: 600;
+  border-left: 4px solid #2e2f13;
+}
+
+.nav-link svg {
+  transition: transform 0.2s;
+}
+
+.nav-link:hover svg,
+.nav-link.active svg {
+  transform: scale(1.1);
+}
+
+/* ===== DASHBOARD CARDS ===== */
+.card:hover {
+  transform: none; /* Override global hover for dashboard */
+}
+
+/* ===== ORDER BADGE ===== */
+.badge {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* ===== RESPONSIVE SIDEBAR ===== */
+@media (max-width: 768px) {
+  .col-md-3.d-md-block {
+    display: none !important;
+  }
+
+  .col-md-9 {
+    width: 100%;
+  }
+}
+
+.btn-login {
+  background-color: #a8bc68; /* xanh chuối */
+  color: #2e2f13;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  transition: all 0.25s ease;
+  box-shadow: 0 6px 14px rgba(46, 47, 19, 0.25);
+}
+
+.btn-login:hover {
+  background-color: #6b7331; /* olive đậm */
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(46, 47, 19, 0.35);
+}
+
+.btn-login:active {
+  background-color: #4a4f25;
+  transform: translateY(0);
+  box-shadow: 0 4px 10px rgba(46, 47, 19, 0.3);
+}

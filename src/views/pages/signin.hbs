@@ -1,0 +1,88 @@
+<div class="auth-wrapper d-flex align-items-center justify-content-center py-5">
+  <div class="auth-card shadow-lg rounded-4 overflow-hidden">
+    <div class="row g-0 h-100">
+
+      <div class="col-lg-6 bg-white p-5 d-flex flex-column justify-content-center">
+
+        <div class="mb-4 text-center">
+          <a href="/" class="text-decoration-none">
+            <div class="auth-logo rounded fw-bold d-inline-flex px-4 py-2">
+              OpenMarket
+            </div>
+          </a>
+        </div>
+
+        <h3 class="fw-bold mb-2 text-center" style="color:#2E2F13">
+          {{#if isSignUp}}Tạo tài khoản{{else}}Đăng nhập{{/if}}
+        </h3>
+
+        <p class="text-muted small mb-4 text-center">
+          {{#if isSignUp}}Bắt đầu mua sắm ngay hôm nay{{else}}Chào mừng bạn trở lại!{{/if}}
+        </p>
+
+        {{!-- [ADD] Hiển thị lỗi FE / BE --}}
+        {{#if error}}
+          <div class="alert alert-danger small">{{error}}</div>
+        {{/if}}
+
+        <form method="POST" action="/signin" class="auth-form">
+
+          {{!-- [ADD] phân biệt login / signup --}}
+          <input type="hidden" name="mode" value="{{#if isSignUp}}signup{{else}}signin{{/if}}">
+
+          {{#if isSignUp}}
+            <label class="form-label small fw-semibold text-muted">Họ và tên</label>
+            <input
+              class="form-control mb-3"
+              name="name"
+              placeholder="Nhập họ tên"
+              required
+              minlength="2"          {{!-- [ADD] --}}
+            >
+          {{/if}}
+
+          <label class="form-label small fw-semibold text-muted">Email</label>
+          <input
+            class="form-control mb-3"
+            type="email"
+            name="email"
+            placeholder="you@example.com"
+            required                 {{!-- [ADD] --}}
+          >
+
+          <label class="form-label small fw-semibold text-muted">Mật khẩu</label>
+          <input
+            class="form-control mb-2"
+            type="password"
+            name="password"
+            placeholder="••••••••"
+            required                 {{!-- [ADD] --}}
+            minlength="8"            {{!-- [ADD] --}}
+          >
+
+         <button class="btn btn-lg w-100 fw-semibold auth-submit btn-login">
+            {{#if isSignUp}}Đăng ký{{else}}Đăng nhập{{/if}}
+          </button>
+        </form>
+
+        <div class="text-center mt-4 small">
+          {{#if isSignUp}}
+            Đã có tài khoản?
+            <a href="?mode=signin" style="color:#4A4F25">Đăng nhập</a>
+          {{else}}
+            Chưa có tài khoản?
+            <a href="?mode=signup" style="color:#4A4F25">Tạo tài khoản</a>
+          {{/if}}
+        </div>
+
+      </div>
+
+      <div class="col-lg-6 auth-hero text-white d-flex flex-column justify-content-center p-5">
+        <h2 class="fw-bold mb-3">Giữ mắt vào ưu đãi & KPI của bạn</h2>
+        <p class="mb-4">Theo dõi đơn hàng, wishlist và nhận đề xuất sản phẩm cá nhân hóa.</p>
+        <a href="/products" class="btn btn-light text-dark fw-semibold px-4">Khám phá ngay</a>
+      </div>
+
+    </div>
+  </div>
+</div>

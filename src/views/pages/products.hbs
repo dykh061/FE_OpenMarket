@@ -1,0 +1,185 @@
+{{!-- filepath: src/views/pages/products.hbs --}}
+<div style="background:#D6E3A1; min-height:100vh">
+
+  <div class="container-fluid py-4">
+    <div class="row g-4">
+
+      {{!-- SIDEBAR FILTER --}}
+      <aside class="col-lg-3">
+        <div class="card border-0 shadow-sm sticky-top" style="top:80px">
+          <div class="card-header bg-white border-0 py-3">
+            <div class="d-flex justify-content-between align-items-center">
+              <h5 class="mb-0 fw-bold" style="color:#2E2F13">Bộ lọc</h5>
+              {{#if hasActiveFilters}}
+                <a href="/products" class="text-decoration-none small" style="color:#4A4F25">
+                  Xóa tất cả
+                </a>
+              {{/if}}
+            </div>
+          </div>
+
+          <div class="card-body">
+            <form method="GET" action="/products">
+
+              {{!-- DEPARTMENT --}}
+              <div class="mb-4">
+                <button
+                  class="btn btn-link w-100 text-start p-0 text-decoration-none d-flex justify-content-between align-items-center"
+                  type="button"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#filterDepartment"
+                  style="color:#2E2F13"
+                >
+                  <strong>Danh mục</strong>
+                  <span>▼</span>
+                </button>
+                <div class="collapse show mt-2" id="filterDepartment">
+                  {{#each filters.department}}
+                    <div class="form-check mb-2">
+                      <input
+                        class="form-check-input"
+                        type="checkbox"
+                        name="department"
+                        value="{{this}}"
+                        id="dept-{{@index}}"
+                        {{#if (includes ../activeFilters.department this)}}checked{{/if}}
+                      />
+                      <label class="form-check-label small" for="dept-{{@index}}">
+                        {{this}}
+                      </label>
+                    </div>
+                  {{/each}}
+                </div>
+              </div>
+
+              <hr class="my-3" />
+
+              {{!-- BRAND --}}
+              <div class="mb-4">
+                <button
+                  class="btn btn-link w-100 text-start p-0 text-decoration-none d-flex justify-content-between align-items-center"
+                  type="button"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#filterBrand"
+                  style="color:#2E2F13"
+                >
+                  <strong>Thương hiệu</strong>
+                  <span>▼</span>
+                </button>
+                <div class="collapse show mt-2" id="filterBrand">
+                  {{#each filters.brand}}
+                    <div class="form-check mb-2">
+                      <input
+                        class="form-check-input"
+                        type="checkbox"
+                        name="brand"
+                        value="{{this}}"
+                        id="brand-{{@index}}"
+                        {{#if (includes ../activeFilters.brand this)}}checked{{/if}}
+                      />
+                      <label class="form-check-label small" for="brand-{{@index}}">
+                        {{this}}
+                      </label>
+                    </div>
+                  {{/each}}
+                </div>
+              </div>
+
+              <hr class="my-3" />
+
+              {{!-- PRICE RANGE --}}
+              <div class="mb-4">
+                <strong class="d-block mb-2" style="color:#2E2F13">Khoảng giá</strong>
+                <div class="row g-2">
+                  <div class="col-6">
+                    <input
+                      type="number"
+                      name="minPrice"
+                      class="form-control form-control-sm"
+                      placeholder="Tối thiểu"
+                      value="{{activeFilters.minPrice}}"
+                    />
+                  </div>
+                  <div class="col-6">
+                    <input
+                      type="number"
+                      name="maxPrice"
+                      class="form-control form-control-sm"
+                      placeholder="Tối đa"
+                      value="{{activeFilters.maxPrice}}"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <hr class="my-3" />
+
+              {{!-- RATING --}}
+              <div class="mb-4">
+                <strong class="d-block mb-2" style="color:#2E2F13">Đánh giá</strong>
+                <select name="rating" class="form-select form-select-sm">
+                  <option value="">Tất cả</option>
+                  <option value="4" {{#ifEquals activeFilters.rating "4"}}selected{{/ifEquals}}>
+                    ⭐ 4 sao trở lên
+                  </option>
+                  <option value="3" {{#ifEquals activeFilters.rating "3"}}selected{{/ifEquals}}>
+                    ⭐ 3 sao trở lên
+                  </option>
+                </select>
+              </div>
+
+              {{!-- APPLY BUTTON --}}
+              <button class="btn w-100 fw-semibold" style="background:#A8BC68; color:#2E2F13">
+                Áp dụng bộ lọc
+              </button>
+
+            </form>
+          </div>
+        </div>
+      </aside>
+
+      {{!-- PRODUCT GRID --}}
+      <section class="col-lg-9">
+
+        {{!-- HEADER --}}
+        <div class="card border-0 shadow-sm mb-4">
+          <div class="card-body d-flex justify-content-between align-items-center">
+            <div>
+              <span class="text-muted small">Tìm thấy</span>
+              <strong style="color:#2E2F13">{{products.length}} sản phẩm</strong>
+            </div>
+            <select class="form-select form-select-sm" style="max-width:200px">
+              <option>Sắp xếp: Phổ biến nhất</option>
+              <option>Giá: Thấp đến cao</option>
+              <option>Giá: Cao đến thấp</option>
+              <option>Đánh giá cao nhất</option>
+            </select>
+          </div>
+        </div>
+
+        {{!-- PRODUCT CARDS --}}
+        {{#if products.length}}
+          <div class="row g-3 g-md-4">
+            {{#each products}}
+              {{> product-card}}
+            {{/each}}
+          </div>
+
+          {{!-- PAGINATION --}}
+          <div class="mt-5">
+            {{> pagination}}
+          </div>
+        {{else}}
+          <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+              <p class="text-muted mb-0">Không tìm thấy sản phẩm nào phù hợp.</p>
+            </div>
+          </div>
+        {{/if}}
+
+      </section>
+
+    </div>
+  </div>
+
+</div>

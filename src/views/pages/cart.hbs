@@ -1,0 +1,94 @@
+<div class="container py-5">
+  <h3 class="mb-4">Shopping Cart</h3>
+
+  {{#if cartItems.length}}
+    <div class="row">
+      <div class="col-md-8">
+
+        {{#each cartItems}}
+          <div class="card mb-3">
+            <div class="card-body d-flex gap-3 align-items-center">
+
+              <!-- Image -->
+              <img src="{{image}}" width="100" class="rounded" />
+
+              <!-- Info -->
+              <div class="flex-grow-1">
+                <h6 class="mb-1">{{title}}</h6>
+
+                {{#if attributes}}
+                  <div class="small text-muted mb-1">
+                    {{#each attributes}}
+                      <span class="me-2">{{@key}}: {{this}}</span>
+                    {{/each}}
+                  </div>
+                {{/if}}
+
+                <div class="fw-bold mb-2">
+                  {{formatVND price}}
+                </div>
+
+                <!-- Quantity control -->
+                <div
+                  class="d-flex align-items-center gap-2 cart-qty"
+                  data-variant="{{variant_id}}"
+                  data-current="{{quantity}}"
+                >
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-secondary qty-btn"
+                    data-action="dec"
+                  >−</button>
+
+                  <input
+                    type="number"
+                    class="form-control form-control-sm text-center qty-input"
+                    value="{{quantity}}"
+                    min="1"
+                    style="width:60px"
+                  />
+
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-secondary qty-btn"
+                    data-action="inc"
+                  >+</button>
+                </div>
+              </div>
+
+              <!-- Remove -->
+              <form
+                method="POST"
+                action="/cart/remove"
+                class="cart-remove-form"
+              >
+                <input type="hidden" name="variant_id" value="{{variant_id}}" />
+                <button class="btn btn-sm btn-danger">✕</button>
+              </form>
+
+            </div>
+          </div>
+        {{/each}}
+
+      </div>
+
+      <!-- Summary -->
+      <div class="col-md-4">
+        <div class="card p-3">
+          <h5>Order Summary</h5>
+          <p>
+            Subtotal:
+            <strong>{{formatVND subtotal}}</strong>
+          </p>
+          <a href="/checkout" class="btn btn-success w-100">
+            Proceed to Checkout
+          </a>
+        </div>
+      </div>
+    </div>
+  {{else}}
+    <p>Your cart is empty.</p>
+  {{/if}}
+</div>
+
+<script src="/js/cart.js"></script>

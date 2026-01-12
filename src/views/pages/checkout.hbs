@@ -1,0 +1,43 @@
+<div class="container py-5">
+
+  <h3 class="mb-4">Checkout</h3>
+
+  <div class="mb-4">
+    <span class="badge bg-success">Step {{step}}</span>
+  </div>
+
+  {{#ifEquals step "address"}}
+    <form method="POST" action="/checkout?step=delivery">
+      <h5>Shipping Address</h5>
+      <input class="form-control mb-2" placeholder="Full Name" required />
+      <input class="form-control mb-2" placeholder="Address" required />
+      <button class="btn btn-success">Continue</button>
+    </form>
+  {{/ifEquals}}
+
+  {{#ifEquals step "delivery"}}
+    <form method="POST" action="/checkout?step=payment">
+      <h5>Delivery Method</h5>
+      <select class="form-select mb-2">
+        <option>Standard</option>
+        <option>Express</option>
+      </select>
+      <button class="btn btn-success">Continue</button>
+    </form>
+  {{/ifEquals}}
+
+  {{#ifEquals step "payment"}}
+    <form method="POST" action="/checkout?step=review">
+      <h5>Payment</h5>
+      <input class="form-control mb-2" placeholder="Card Number" />
+      <button class="btn btn-success">Continue</button>
+    </form>
+  {{/ifEquals}}
+
+  {{#ifEquals step "review"}}
+    <h5>Review Order</h5>
+    <p>Total: <strong>${{total}}</strong></p>
+    <button class="btn btn-primary">Place Order</button>
+  {{/ifEquals}}
+
+</div>

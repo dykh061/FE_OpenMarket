@@ -1,0 +1,47 @@
+<div class="col-6 col-md-4 col-lg-3">
+  <div
+    class="card h-100 border-0 shadow-sm position-relative product-card"
+    style="transition:transform 0.2s; overflow:hidden"
+  >
+
+    <a href="/product/{{id}}" class="text-decoration-none">
+      <div class="position-relative" style="padding-top:100%; overflow:hidden">
+        <img
+          src="{{image}}"
+          class="position-absolute top-0 start-0 w-100 h-100"
+          alt="{{title}}"
+          style="object-fit:cover"
+        />
+      </div>
+    </a>
+
+    <div class="card-body d-flex flex-column p-3">
+      <a href="/product/{{id}}" class="text-decoration-none text-dark mb-2">
+        <h6 class="card-title mb-0 small">{{title}}</h6>
+      </a>
+
+      <div class="mb-2 small">
+        <span class="text-warning">⭐</span>
+        <span class="fw-semibold">{{rating}}</span>
+        <span class="text-muted">({{reviewCount}})</span>
+      </div>
+
+      <div class="mt-auto">
+        <div class="mb-3">
+          <span class="fs-5 fw-bold" style="color:#C1121F">
+            {{formatVND price}}
+          </span>
+        </div>
+
+        <a
+          href="/product/{{id}}"
+          class="btn btn-sm w-100 fw-semibold"
+          style="background:#A8BC68; color:#2E2F13; border:none"
+        >
+          🛒 Xem chi tiết
+        </a>
+      </div>
+    </div>
+
+  </div>
+</div>

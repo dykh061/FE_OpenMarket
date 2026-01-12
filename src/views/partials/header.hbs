@@ -1,0 +1,126 @@
+<header class="sticky-top shadow-sm" style="background:#2E2F13">
+  <!-- Main Header -->
+  <div class="py-2 px-3">
+    <div class="container-fluid">
+      <div class="row align-items-center g-2">
+
+        <!-- Menu Button (Mobile) -->
+        <div class="col-auto d-lg-none">
+          <button
+            class="btn text-white p-2"
+            data-bs-toggle="offcanvas"
+            data-bs-target="#sideMenu"
+          >
+            ☰
+          </button>
+        </div>
+
+        <!-- Logo -->
+        <div class="col-auto">
+          <a href="/" class="text-decoration-none">
+            <div
+              class="px-3 py-2 rounded fw-bold fs-5"
+              style="background:#A8BC68; color:#2E2F13"
+            >
+              OpenMarket
+            </div>
+          </a>
+        </div>
+
+        <!-- Search -->
+        <div class="col">
+          <form class="d-flex">
+            <input
+              class="form-control border-0"
+              placeholder="Tìm kiếm sản phẩm..."
+            />
+            <button
+              class="btn border-0 px-4"
+              type="submit"
+              style="background:#A8BC68"
+            >
+              🔍
+            </button>
+          </form>
+        </div>
+
+        <!-- ACCOUNT (FIX ĐÚNG VỊ TRÍ) -->
+        <div class="col-auto d-none d-md-block">
+          {{#if currentUser}}
+            <a href="/dashboard/orders" class="text-decoration-none text-white">
+              <div class="d-flex align-items-center gap-2">
+                <svg
+                  width="24"
+                  height="24"
+                  fill="currentColor"
+                  viewBox="0 0 16 16"
+                >
+                  <path
+                    d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4z"
+                  />
+                </svg>
+                <div>
+                  <div class="small" style="color:#A8BC68">Xin chào,</div>
+                  <div class="fw-semibold small">{{currentUser.name}}</div>
+                </div>
+              </div>
+            </a>
+          {{else}}
+            <a href="/signin" class="text-decoration-none text-white">
+              <div class="d-flex align-items-center gap-2">
+                <svg
+                  width="24"
+                  height="24"
+                  fill="currentColor"
+                  viewBox="0 0 16 16"
+                >
+                  <path
+                    d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4z"
+                  />
+                </svg>
+                <div>
+                  <div class="small" style="color:#A8BC68">Xin chào, Đăng nhập</div>
+                  <div class="fw-semibold small">Tài khoản</div>
+                </div>
+              </div>
+            </a>
+          {{/if}}
+        </div>
+
+        <!-- Cart -->
+        <div class="col-auto">
+          <a
+            href="/cart"
+            class="text-white text-decoration-none position-relative"
+          >
+            🛒 Giỏ hàng
+
+            {{#if cartItemCount}}
+              <span
+                class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                style="font-size: 0.7rem;"
+              >
+                {{cartItemCount}}
+              </span>
+            {{/if}}
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Secondary Nav -->
+  <div class="py-2 px-3" style="background:#4A4F25">
+    <div class="container-fluid">
+      <div class="d-flex gap-3 small">
+        <a href="/products" class="text-white text-decoration-none">Ưu đãi hôm
+          nay</a>
+        <a href="/products" class="text-white text-decoration-none">Bán chạy</a>
+        <a href="/products" class="text-white text-decoration-none">Hàng mới</a>
+        <a href="/dashboard/orders" class="text-white text-decoration-none">Tài
+          khoản</a>
+      </div>
+    </div>
+  </div>
+</header>
