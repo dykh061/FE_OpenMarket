@@ -3,7 +3,7 @@
 
 const { createAdminApiClient } = require("../middleware/admin-auth.middleware");
 
-const BE_BASE_URL = "http://localhost:8080/v1";
+const BE_BASE_URL = process.env.BE_BASE_URL || "http://localhost:8080/v1";
 
 // ======================
 // GET /admin/login

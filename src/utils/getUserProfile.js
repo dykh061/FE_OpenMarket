@@ -1,6 +1,6 @@
 // src/utils/getUserProfile.js
 
-const BE_BASE_URL = "http://localhost:8080/v1";
+const BE_BASE_URL = process.env.BE_BASE_URL || "http://localhost:8080/v1";
 
 module.exports = async function getUserProfile(req) {
   const token = req.cookies?.access_token;

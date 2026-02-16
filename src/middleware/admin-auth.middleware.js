@@ -1,7 +1,7 @@
 // src/middleware/admin-auth.middleware.js
 // Middleware riêng cho Admin - KHÔNG dùng user token
 
-const BE_BASE_URL = "http://localhost:8080/v1";
+const BE_BASE_URL = process.env.BE_BASE_URL || "http://localhost:8080/v1";
 
 /**
  * Middleware kiểm tra admin authentication

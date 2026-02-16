@@ -1,6 +1,6 @@
 // src/controllers/auth.controller.js
 
-const BE_BASE_URL = "http://localhost:8080/v1";
+const BE_BASE_URL = process.env.BE_BASE_URL || "http://localhost:8080/v1";
 
 // [KEEP] regex kiểm tra email
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

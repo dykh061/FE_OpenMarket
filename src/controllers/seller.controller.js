@@ -851,7 +851,7 @@ exports.addProductGallery = async (req, res) => {
 
     // Forward to BE
     const axios = require("axios");
-    const BE_BASE_URL = "http://localhost:8080/v1";
+    const BE_BASE_URL = process.env.BE_BASE_URL || "http://localhost:8080/v1";
 
     await axios.post(
       `${BE_BASE_URL}/seller/products/${productId}/galleries`,

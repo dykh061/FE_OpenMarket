@@ -91,7 +91,7 @@ app.set("views", path.join(__dirname, "views"));
 // ======================
 // middleware load user profile cho TOÀN SITE
 // ======================
-const BE_BASE_URL = "http://localhost:8080/v1";
+const BE_BASE_URL = process.env.BE_BASE_URL || "http://localhost:8080/v1";
 
 app.use(async (req, res, next) => {
   const token = req.cookies?.access_token;
@@ -147,7 +147,7 @@ app.use(cartCountMiddleware);
 // ======================
 app.use(webRoutes);
 
-const PORT = 3000;
+const PORT = process.env.PORT ? Number(process.env.PORT) : 3000;
 app.listen(PORT, () =>
   console.log(`Server running at http://localhost:${PORT}`)
 );

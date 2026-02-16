@@ -1,6 +1,6 @@
 // src/helper/apiClient.js
 
-const DEFAULT_BASE_URL = "http://localhost:8080/v1";
+const DEFAULT_BASE_URL = process.env.BE_BASE_URL || "http://localhost:8080/v1";
 
 class ApiError extends Error {
   constructor(message, options = {}) {
